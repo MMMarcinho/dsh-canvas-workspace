@@ -293,12 +293,12 @@ try {
       const frame = document.querySelector(
         "[data-shell-overlay]",
       ).parentElement;
-      const sidebar = frame.querySelector(
-        ":scope > div > [data-slot=sidebar]",
-      ).parentElement;
-      const main = frame.querySelector(
-        ":scope > div > [data-slot=main]",
-      ).parentElement;
+      const sidebar = [...frame.children].find((node) =>
+        node.querySelector('[data-slot="sidebar"]'),
+      );
+      const main = [...frame.children].find((node) =>
+        node.querySelector('[data-slot="main"]'),
+      );
       return {
         sidebar: sidebar.getBoundingClientRect().toJSON(),
         main: main.getBoundingClientRect().toJSON(),
@@ -368,9 +368,16 @@ try {
   const stage = page.locator(".chat-stage");
   const stageBox = await stage.boundingBox();
   const point = {
-    x: stageBox.x + stageBox.width / 2,
-    y: stageBox.y + stageBox.height - 55,
+    x: stageBox.x + 80,
+    y: stageBox.y + stageBox.height * 0.65,
   };
+  assert.ok(
+    await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.closest(".chat-stage"),
+      point,
+    ),
+    "drag begins on Canvas rather than the native composer overlay",
+  );
   await page.evaluate(() => {
     window.__selectionFlashes = [];
     window.__recordSelection = () => {

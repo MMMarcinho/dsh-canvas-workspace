@@ -31,247 +31,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// ../latest-dsh-compat-20261111/node_modules/inline-style-parser/cjs/index.js
-var require_cjs = __commonJS({
-  "../latest-dsh-compat-20261111/node_modules/inline-style-parser/cjs/index.js"(exports, module2) {
-    "use strict";
-    var COMMENT_REGEX = /\/\*[^*]*\*+([^/*][^*]*\*+)*\//g;
-    var NEWLINE_REGEX = /\n/g;
-    var WHITESPACE_REGEX = /^\s*/;
-    var PROPERTY_REGEX = /^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/;
-    var COLON_REGEX = /^:\s*/;
-    var VALUE_REGEX = /^((?:'(?:\\'|.)*?'|"(?:\\"|.)*?"|\([^)]*?\)|[^};])+)/;
-    var SEMICOLON_REGEX = /^[;\s]*/;
-    var TRIM_REGEX = /^\s+|\s+$/g;
-    var NEWLINE = "\n";
-    var FORWARD_SLASH = "/";
-    var ASTERISK = "*";
-    var EMPTY_STRING = "";
-    var TYPE_COMMENT = "comment";
-    var TYPE_DECLARATION = "declaration";
-    function index2(style, options) {
-      if (typeof style !== "string") {
-        throw new TypeError("First argument must be a string");
-      }
-      if (!style) return [];
-      options = options || {};
-      var lineno = 1;
-      var column = 1;
-      function updatePosition(str) {
-        var lines = str.match(NEWLINE_REGEX);
-        if (lines) lineno += lines.length;
-        var i = str.lastIndexOf(NEWLINE);
-        column = ~i ? str.length - i : column + str.length;
-      }
-      function position3() {
-        var start2 = { line: lineno, column };
-        return function(node2) {
-          node2.position = new Position3(start2);
-          whitespace2();
-          return node2;
-        };
-      }
-      function Position3(start2) {
-        this.start = start2;
-        this.end = { line: lineno, column };
-        this.source = options.source;
-      }
-      Position3.prototype.content = style;
-      function error(msg) {
-        var err = new Error(
-          options.source + ":" + lineno + ":" + column + ": " + msg
-        );
-        err.reason = msg;
-        err.filename = options.source;
-        err.line = lineno;
-        err.column = column;
-        err.source = style;
-        if (options.silent) ;
-        else {
-          throw err;
-        }
-      }
-      function match(re2) {
-        var m = re2.exec(style);
-        if (!m) return;
-        var str = m[0];
-        updatePosition(str);
-        style = style.slice(str.length);
-        return m;
-      }
-      function whitespace2() {
-        match(WHITESPACE_REGEX);
-      }
-      function comments(rules) {
-        var c;
-        rules = rules || [];
-        while (c = comment()) {
-          if (c !== false) {
-            rules.push(c);
-          }
-        }
-        return rules;
-      }
-      function comment() {
-        var pos = position3();
-        if (FORWARD_SLASH != style.charAt(0) || ASTERISK != style.charAt(1)) return;
-        var i = 2;
-        while (EMPTY_STRING != style.charAt(i) && (ASTERISK != style.charAt(i) || FORWARD_SLASH != style.charAt(i + 1))) {
-          ++i;
-        }
-        i += 2;
-        if (EMPTY_STRING === style.charAt(i - 1)) {
-          return error("End of comment missing");
-        }
-        var str = style.slice(2, i - 2);
-        column += 2;
-        updatePosition(str);
-        style = style.slice(i);
-        column += 2;
-        return pos({
-          type: TYPE_COMMENT,
-          comment: str
-        });
-      }
-      function declaration2() {
-        var pos = position3();
-        var prop = match(PROPERTY_REGEX);
-        if (!prop) return;
-        comment();
-        if (!match(COLON_REGEX)) return error("property missing ':'");
-        var val = match(VALUE_REGEX);
-        var ret = pos({
-          type: TYPE_DECLARATION,
-          property: trim(prop[0].replace(COMMENT_REGEX, EMPTY_STRING)),
-          value: val ? trim(val[0].replace(COMMENT_REGEX, EMPTY_STRING)) : EMPTY_STRING
-        });
-        match(SEMICOLON_REGEX);
-        return ret;
-      }
-      function declarations() {
-        var decls = [];
-        comments(decls);
-        var decl;
-        while (decl = declaration2()) {
-          if (decl !== false) {
-            decls.push(decl);
-            comments(decls);
-          }
-        }
-        return decls;
-      }
-      whitespace2();
-      return declarations();
-    }
-    function trim(str) {
-      return str ? str.replace(TRIM_REGEX, EMPTY_STRING) : EMPTY_STRING;
-    }
-    module2.exports = index2;
-  }
-});
-
-// ../latest-dsh-compat-20261111/node_modules/style-to-object/cjs/index.js
-var require_cjs2 = __commonJS({
-  "../latest-dsh-compat-20261111/node_modules/style-to-object/cjs/index.js"(exports) {
-    "use strict";
-    var __importDefault = exports && exports.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.default = StyleToObject;
-    var inline_style_parser_1 = __importDefault(require_cjs());
-    function StyleToObject(style, iterator) {
-      let styleObject = null;
-      if (!style || typeof style !== "string") {
-        return styleObject;
-      }
-      const declarations = (0, inline_style_parser_1.default)(style);
-      const hasIterator = typeof iterator === "function";
-      declarations.forEach((declaration2) => {
-        if (declaration2.type !== "declaration") {
-          return;
-        }
-        const { property, value } = declaration2;
-        if (hasIterator) {
-          iterator(property, value, declaration2);
-        } else if (value) {
-          styleObject = styleObject || {};
-          styleObject[property] = value;
-        }
-      });
-      return styleObject;
-    }
-  }
-});
-
-// ../latest-dsh-compat-20261111/node_modules/style-to-js/cjs/utilities.js
-var require_utilities = __commonJS({
-  "../latest-dsh-compat-20261111/node_modules/style-to-js/cjs/utilities.js"(exports) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.camelCase = void 0;
-    var CUSTOM_PROPERTY_REGEX = /^--[a-zA-Z0-9_-]+$/;
-    var HYPHEN_REGEX = /-([a-z])/g;
-    var NO_HYPHEN_REGEX = /^[^-]+$/;
-    var VENDOR_PREFIX_REGEX = /^-(webkit|moz|ms|o|khtml)-/;
-    var MS_VENDOR_PREFIX_REGEX = /^-(ms)-/;
-    var skipCamelCase = function(property) {
-      return !property || NO_HYPHEN_REGEX.test(property) || CUSTOM_PROPERTY_REGEX.test(property);
-    };
-    var capitalize = function(match, character) {
-      return character.toUpperCase();
-    };
-    var trimHyphen = function(match, prefix) {
-      return "".concat(prefix, "-");
-    };
-    var camelCase = function(property, options) {
-      if (options === void 0) {
-        options = {};
-      }
-      if (skipCamelCase(property)) {
-        return property;
-      }
-      property = property.toLowerCase();
-      if (options.reactCompat) {
-        property = property.replace(MS_VENDOR_PREFIX_REGEX, trimHyphen);
-      } else {
-        property = property.replace(VENDOR_PREFIX_REGEX, trimHyphen);
-      }
-      return property.replace(HYPHEN_REGEX, capitalize);
-    };
-    exports.camelCase = camelCase;
-  }
-});
-
-// ../latest-dsh-compat-20261111/node_modules/style-to-js/cjs/index.js
-var require_cjs3 = __commonJS({
-  "../latest-dsh-compat-20261111/node_modules/style-to-js/cjs/index.js"(exports, module2) {
-    "use strict";
-    var __importDefault = exports && exports.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    var style_to_object_1 = __importDefault(require_cjs2());
-    var utilities_1 = require_utilities();
-    function StyleToJS(style, options) {
-      var output = {};
-      if (!style || typeof style !== "string") {
-        return output;
-      }
-      (0, style_to_object_1.default)(style, function(property, value) {
-        if (property && value) {
-          output[(0, utilities_1.camelCase)(property, options)] = value;
-        }
-      });
-      return output;
-    }
-    StyleToJS.default = StyleToJS;
-    module2.exports = StyleToJS;
-  }
-});
-
-// ../latest-dsh-compat-20261111/node_modules/extend/index.js
+// node_modules/extend/index.js
 var require_extend = __commonJS({
-  "../latest-dsh-compat-20261111/node_modules/extend/index.js"(exports, module2) {
+  "node_modules/extend/index.js"(exports, module2) {
     "use strict";
     var hasOwn2 = Object.prototype.hasOwnProperty;
     var toStr = Object.prototype.toString;
@@ -407,7 +169,7 @@ function projectSidebar(list4, workspaces, selected) {
   return { sessions, workspaces: groups };
 }
 
-// ../latest-dsh-compat-20261111/node_modules/@deepseek-ai/dsh-util-workspace-path/lib/index.js
+// node_modules/@deepseek-ai/dsh-util-workspace-path/lib/index.js
 function isWindowsStylePath(value) {
   return /^[A-Za-z]:[/\\]/.test(value) || value.startsWith("\\\\");
 }
@@ -637,8 +399,8 @@ function parseWorkspace(raw) {
   if (value.nodes.length > MAX_NODES)
     throw new Error(`\u6700\u591A\u652F\u6301 ${MAX_NODES} \u4E2A\u8282\u70B9`);
   const ids = /* @__PURE__ */ new Set();
-  const nodes = value.nodes.map((n, index2) => {
-    if (!record(n)) throw new Error(`\u8282\u70B9 ${index2} \u65E0\u6548`);
+  const nodes = value.nodes.map((n, index3) => {
+    if (!record(n)) throw new Error(`\u8282\u70B9 ${index3} \u65E0\u6548`);
     const id = text(n.id, "\u8282\u70B9 ID", 200);
     if (!id || ids.has(id)) throw new Error("\u8282\u70B9 ID \u4E3A\u7A7A\u6216\u91CD\u590D");
     ids.add(id);
@@ -834,7 +596,7 @@ var TouchViewportGesture = class {
       return null;
     }
     if (!this.active && next.length < 2) return null;
-    if (!this.active || next.length !== this.points.length || next.some((point4, index2) => point4.id !== this.points[index2].id)) {
+    if (!this.active || next.length !== this.points.length || next.some((point4, index3) => point4.id !== this.points[index3].id)) {
       this.active = true;
       this.points = next;
       this.viewport = { ...viewport };
@@ -1815,7 +1577,7 @@ function CanvasWorkspace({
                       );
                     })
                   ) }),
-                  nodes.map((n, index2) => {
+                  nodes.map((n, index3) => {
                     const running = n.status === "running", contexts = n.contextIds.map((id) => nodes.find((n2) => n2.id === id)).filter((n2) => Boolean(n2)), lines = n.body.split("\n").filter((l) => l.trim()), completed = lines.filter(
                       (l) => /^\s*-?\s*\[x\]/i.test(l)
                     ).length, results = nodes.filter(
@@ -1847,7 +1609,7 @@ function CanvasWorkspace({
                                 /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "node-type-icon", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: n.type, size: 16 }) }),
                                 /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "node-type-label", children: LABELS[n.type] }),
                                 n.type === "agent" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "agent-flavor", children: "\u72EC\u7ACB\u4F1A\u8BDD" }),
-                                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "node-number", children: String(index2 + 1).padStart(2, "0") }),
+                                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "node-number", children: String(index3 + 1).padStart(2, "0") }),
                                 /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                                   "button",
                                   {
@@ -2424,17 +2186,17 @@ function reconcileConversation(state, snapshot, activeReplyId) {
   const archive = migrate ? [...state.legacyReplies ?? [], ...unbound] : state.legacyReplies;
   const turns = [...snapshot.turns].sort((a, b) => a.turnId - b.turnId);
   for (const turn of turns) {
-    let index2 = replies.findIndex(
+    let index3 = replies.findIndex(
       (reply2) => reply2.hostTurnId === turn.turnId || reply2.requestId !== void 0 && turn.userMessages.some(
         (message) => message.requestId === reply2.requestId
       )
     );
-    if (index2 < 0 && unbound.length > 0 && !migrate) continue;
-    if (index2 < 0 && activeReplyId && replies.some(
+    if (index3 < 0 && unbound.length > 0 && !migrate) continue;
+    if (index3 < 0 && activeReplyId && replies.some(
       (reply2) => reply2.id === activeReplyId && reply2.hostTurnId === void 0
     ))
       continue;
-    const previous3 = index2 < 0 ? void 0 : replies[index2];
+    const previous3 = index3 < 0 ? void 0 : replies[index3];
     const localPrompt = previous3?.localPrompt ?? (previous3 && !previous3.id.startsWith("host:") ? previous3.prompt : void 0);
     const userMessages = turn.userMessages.map((message) => ({
       id: message.id,
@@ -2460,8 +2222,8 @@ function reconcileConversation(state, snapshot, activeReplyId) {
       status: previous3?.status === "stopped" && turn.status !== "done" ? "stopped" : turn.status,
       error: turn.error
     };
-    if (index2 < 0) replies.push(reply);
-    else replies[index2] = reply;
+    if (index3 < 0) replies.push(reply);
+    else replies[index3] = reply;
   }
   if (!unbound.length || migrate)
     replies.sort(
@@ -2578,7 +2340,7 @@ function repairReplyGrowth(cards, grown) {
   const result = new Map(cards.map((card) => [card.id, card]));
   const occupied = cards.filter((card) => card.fixed);
   const active = cards.filter((card) => card.fixed && grown.has(card.id)).map((card) => ({ card, originY: card.y }));
-  const ordered = cards.map((card, index2) => ({ card, index: index2 })).sort(
+  const ordered = cards.map((card, index3) => ({ card, index: index3 })).sort(
     (a, b) => a.card.y - b.card.y || a.card.x - b.card.x || a.index - b.index
   );
   for (const { card } of ordered) {
@@ -3067,13 +2829,13 @@ function formatReplyTime(value, now = Date.now()) {
 // src/ui/ReplyContent.tsx
 var import_react12 = require("react");
 
-// ../latest-dsh-compat-20261111/node_modules/devlop/lib/default.js
+// node_modules/devlop/lib/default.js
 function ok() {
 }
 function unreachable() {
 }
 
-// ../latest-dsh-compat-20261111/node_modules/comma-separated-tokens/index.js
+// node_modules/comma-separated-tokens/index.js
 function stringify(values, options) {
   const settings = options || {};
   const input = values[values.length - 1] === "" ? [...values, ""] : values;
@@ -3082,7 +2844,7 @@ function stringify(values, options) {
   ).trim();
 }
 
-// ../latest-dsh-compat-20261111/node_modules/estree-util-is-identifier-name/lib/index.js
+// node_modules/estree-util-is-identifier-name/lib/index.js
 var nameRe = /^[$_\p{ID_Start}][$_\u{200C}\u{200D}\p{ID_Continue}]*$/u;
 var nameReJsx = /^[$_\p{ID_Start}][-$_\u{200C}\u{200D}\p{ID_Continue}]*$/u;
 var emptyOptions = {};
@@ -3092,7 +2854,7 @@ function name(name3, options) {
   return re2.test(name3);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/hast-util-whitespace/lib/index.js
+// node_modules/hast-util-whitespace/lib/index.js
 var re = /[ \t\n\f\r]/g;
 function whitespace(thing) {
   return typeof thing === "object" ? thing.type === "text" ? empty(thing.value) : false : empty(thing);
@@ -3101,7 +2863,7 @@ function empty(value) {
   return value.replace(re, "") === "";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/util/schema.js
+// node_modules/property-information/lib/util/schema.js
 var Schema = class {
   /**
    * @param {SchemaType['property']} property
@@ -3125,7 +2887,7 @@ Schema.prototype.normal = {};
 Schema.prototype.property = {};
 Schema.prototype.space = void 0;
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/util/merge.js
+// node_modules/property-information/lib/util/merge.js
 function merge(definitions, space2) {
   const property = {};
   const normal = {};
@@ -3136,12 +2898,12 @@ function merge(definitions, space2) {
   return new Schema(property, normal, space2);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/normalize.js
+// node_modules/property-information/lib/normalize.js
 function normalize(value) {
   return value.toLowerCase();
 }
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/util/info.js
+// node_modules/property-information/lib/util/info.js
 var Info = class {
   /**
    * @param {string} property
@@ -3169,7 +2931,7 @@ Info.prototype.property = "";
 Info.prototype.spaceSeparated = false;
 Info.prototype.space = void 0;
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/util/types.js
+// node_modules/property-information/lib/util/types.js
 var types_exports = {};
 __export(types_exports, {
   boolean: () => boolean,
@@ -3192,7 +2954,7 @@ function increment() {
   return 2 ** ++powers;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/util/defined-info.js
+// node_modules/property-information/lib/util/defined-info.js
 var checks = (
   /** @type {ReadonlyArray<keyof typeof types>} */
   Object.keys(types_exports)
@@ -3212,13 +2974,13 @@ var DefinedInfo = class extends Info {
    *   Info.
    */
   constructor(property, attribute, mask, space2) {
-    let index2 = -1;
+    let index3 = -1;
     super(property, attribute);
     mark(this, "space", space2);
     if (typeof mask === "number") {
-      while (++index2 < checks.length) {
-        const check2 = checks[index2];
-        mark(this, checks[index2], (mask & types_exports[check2]) === types_exports[check2]);
+      while (++index3 < checks.length) {
+        const check2 = checks[index3];
+        mark(this, checks[index3], (mask & types_exports[check2]) === types_exports[check2]);
       }
     }
   }
@@ -3230,7 +2992,7 @@ function mark(values, key, value) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/util/create.js
+// node_modules/property-information/lib/util/create.js
 function create(definition3) {
   const properties = {};
   const normals = {};
@@ -3251,7 +3013,7 @@ function create(definition3) {
   return new Schema(properties, normals, definition3.space);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/aria.js
+// node_modules/property-information/lib/aria.js
 var aria = create({
   properties: {
     ariaActiveDescendant: null,
@@ -3309,17 +3071,17 @@ var aria = create({
   }
 });
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/util/case-sensitive-transform.js
+// node_modules/property-information/lib/util/case-sensitive-transform.js
 function caseSensitiveTransform(attributes, attribute) {
   return attribute in attributes ? attributes[attribute] : attribute;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/util/case-insensitive-transform.js
+// node_modules/property-information/lib/util/case-insensitive-transform.js
 function caseInsensitiveTransform(attributes, property) {
   return caseSensitiveTransform(attributes, property.toLowerCase());
 }
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/html.js
+// node_modules/property-information/lib/html.js
 var html = create({
   attributes: {
     acceptcharset: "accept-charset",
@@ -3693,7 +3455,7 @@ var html = create({
   transform: caseInsensitiveTransform
 });
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/svg.js
+// node_modules/property-information/lib/svg.js
 var svg = create({
   attributes: {
     accentHeight: "accent-height",
@@ -4257,7 +4019,7 @@ var svg = create({
   transform: caseSensitiveTransform
 });
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/xlink.js
+// node_modules/property-information/lib/xlink.js
 var xlink = create({
   properties: {
     xLinkActuate: null,
@@ -4274,7 +4036,7 @@ var xlink = create({
   }
 });
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/xmlns.js
+// node_modules/property-information/lib/xmlns.js
 var xmlns = create({
   attributes: { xmlnsxlink: "xmlns:xlink" },
   properties: { xmlnsXLink: null, xmlns: null },
@@ -4282,7 +4044,7 @@ var xmlns = create({
   transform: caseInsensitiveTransform
 });
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/xml.js
+// node_modules/property-information/lib/xml.js
 var xml = create({
   properties: { xmlBase: null, xmlLang: null, xmlSpace: null },
   space: "xml",
@@ -4291,7 +4053,7 @@ var xml = create({
   }
 });
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/hast-to-react.js
+// node_modules/property-information/lib/hast-to-react.js
 var hastToReact = {
   classId: "classID",
   dataType: "datatype",
@@ -4312,7 +4074,7 @@ var hastToReact = {
   xmlnsXLink: "xmlnsXlink"
 };
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/lib/find.js
+// node_modules/property-information/lib/find.js
 var cap = /[A-Z]/g;
 var dash = /-[a-z]/g;
 var valid = /^data[-\w.:]+$/i;
@@ -4348,19 +4110,158 @@ function camelcase($0) {
   return $0.charAt(1).toUpperCase();
 }
 
-// ../latest-dsh-compat-20261111/node_modules/property-information/index.js
+// node_modules/property-information/index.js
 var html2 = merge([aria, html, xlink, xmlns, xml], "html");
 var svg2 = merge([aria, svg, xlink, xmlns, xml], "svg");
 
-// ../latest-dsh-compat-20261111/node_modules/space-separated-tokens/index.js
+// node_modules/space-separated-tokens/index.js
 function stringify2(values) {
   return values.join(" ").trim();
 }
 
-// ../latest-dsh-compat-20261111/node_modules/hast-util-to-jsx-runtime/lib/index.js
-var import_style_to_js = __toESM(require_cjs3(), 1);
+// node_modules/inline-style-parser/esm/index.mjs
+var COMMENT_REGEX = /\/\*(?:[^*]|\*(?!\/))*\*\//g;
+var NEWLINE_REGEX = /\n/g;
+var WHITESPACE_REGEX = /^\s*/;
+var PROPERTY_REGEX = /^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/;
+var COLON_REGEX = /^:\s*/;
+var VALUE_REGEX = /^((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|url\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^)]*)\)|[^};])+)/;
+var SEMICOLON_REGEX = /^[;\s]*/;
+var NEWLINE = "\n";
+var FORWARD_SLASH = "/";
+var ASTERISK = "*";
+var EMPTY_STRING = "";
+var TYPE_COMMENT = "comment";
+var TYPE_DECLARATION = "declaration";
+function index(style, options) {
+  if (typeof style !== "string") {
+    throw new TypeError("First argument must be a string");
+  }
+  if (!style) return [];
+  options = options || {};
+  var lineno = 1;
+  var column = 1;
+  function updatePosition(str) {
+    var lines = str.match(NEWLINE_REGEX);
+    if (lines) lineno += lines.length;
+    var i = str.lastIndexOf(NEWLINE);
+    column = ~i ? str.length - i : column + str.length;
+  }
+  function position3() {
+    var start2 = { line: lineno, column };
+    return function(node2) {
+      node2.position = new Position3(start2);
+      whitespace2();
+      return node2;
+    };
+  }
+  function Position3(start2) {
+    this.start = start2;
+    this.end = { line: lineno, column };
+    this.source = options.source;
+  }
+  Position3.prototype.content = style;
+  function error(msg) {
+    var err = new Error(
+      options.source + ":" + lineno + ":" + column + ": " + msg
+    );
+    err.reason = msg;
+    err.filename = options.source;
+    err.line = lineno;
+    err.column = column;
+    err.source = style;
+    if (options.silent) ;
+    else {
+      throw err;
+    }
+  }
+  function match(re2) {
+    var m = re2.exec(style);
+    if (!m) return;
+    var str = m[0];
+    updatePosition(str);
+    style = style.slice(str.length);
+    return m;
+  }
+  function whitespace2() {
+    match(WHITESPACE_REGEX);
+  }
+  function comments(rules) {
+    var c;
+    while (c = comment()) {
+      rules.push(c);
+    }
+    return rules;
+  }
+  function comment() {
+    var pos = position3();
+    if (FORWARD_SLASH != style.charAt(0) || ASTERISK != style.charAt(1)) return;
+    var i = 2;
+    while (EMPTY_STRING != style.charAt(i) && (ASTERISK != style.charAt(i) || FORWARD_SLASH != style.charAt(i + 1))) {
+      ++i;
+    }
+    i += 2;
+    if (EMPTY_STRING === style.charAt(i - 1)) {
+      return error("End of comment missing");
+    }
+    var str = style.slice(2, i - 2);
+    column += 2;
+    updatePosition(str);
+    style = style.slice(i);
+    column += 2;
+    return pos({
+      type: TYPE_COMMENT,
+      comment: str
+    });
+  }
+  function declaration2() {
+    var pos = position3();
+    var prop = match(PROPERTY_REGEX);
+    if (!prop) return;
+    comment();
+    if (!match(COLON_REGEX)) return error("property missing ':'");
+    var val = match(VALUE_REGEX);
+    var ret = pos({
+      type: TYPE_DECLARATION,
+      property: prop[0].replace(COMMENT_REGEX, EMPTY_STRING).trim(),
+      value: val ? val[0].replace(COMMENT_REGEX, EMPTY_STRING).trim() : EMPTY_STRING
+    });
+    match(SEMICOLON_REGEX);
+    return ret;
+  }
+  function declarations() {
+    var decls = [];
+    comments(decls);
+    var decl;
+    while (decl = declaration2()) {
+      decls.push(decl);
+      comments(decls);
+    }
+    return decls;
+  }
+  whitespace2();
+  return declarations();
+}
 
-// ../latest-dsh-compat-20261111/node_modules/unist-util-position/lib/index.js
+// node_modules/style-to-object/esm/index.mjs
+function StyleToObject(style, iterator) {
+  let styleObject = null;
+  if (!style || typeof style !== "string") return styleObject;
+  const declarations = index(style);
+  const hasIterator = typeof iterator === "function";
+  declarations.forEach((declaration2) => {
+    if (declaration2.type !== "declaration") return;
+    const { property, value } = declaration2;
+    if (hasIterator) iterator(property, value, declaration2);
+    else if (value) {
+      styleObject = styleObject ?? {};
+      styleObject[property] = value;
+    }
+  });
+  return styleObject;
+}
+
+// node_modules/unist-util-position/lib/index.js
 var pointEnd = point("end");
 var pointStart = point("start");
 function point(type) {
@@ -4384,7 +4285,7 @@ function position(node2) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/unist-util-stringify-position/lib/index.js
+// node_modules/unist-util-stringify-position/lib/index.js
 function stringifyPosition(value) {
   if (!value || typeof value !== "object") {
     return "";
@@ -4401,16 +4302,16 @@ function stringifyPosition(value) {
   return "";
 }
 function point2(point4) {
-  return index(point4 && point4.line) + ":" + index(point4 && point4.column);
+  return index2(point4 && point4.line) + ":" + index2(point4 && point4.column);
 }
 function position2(pos) {
   return point2(pos && pos.start) + "-" + point2(pos && pos.end);
 }
-function index(value) {
+function index2(value) {
   return value && typeof value === "number" ? value : 1;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/vfile-message/lib/index.js
+// node_modules/vfile-message/lib/index.js
 var VFileMessage = class extends Error {
   /**
    * Create a message for `reason`.
@@ -4419,42 +4320,67 @@ var VFileMessage = class extends Error {
    *
    * @overload
    * @param {string} reason
+   *   Reason for message, should use markdown.
    * @param {Options | null | undefined} [options]
+   *   Configuration (optional).
    * @returns
+   *   Instance of `VFileMessage`.
    *
    * @overload
    * @param {string} reason
+   *   Reason for message, should use markdown.
    * @param {Node | NodeLike | null | undefined} parent
+   *   Node or node-like, used for `ancestors` and `place`.
    * @param {string | null | undefined} [origin]
+   *   Place in code where the message originates (optional).
    * @returns
+   *   Instance of `VFileMessage`.
    *
    * @overload
    * @param {string} reason
+   *   Reason for message, should use markdown.
    * @param {Point | Position | null | undefined} place
+   *   Place of message.
    * @param {string | null | undefined} [origin]
+   *   Place in code where the message originates (optional).
    * @returns
+   *   Instance of `VFileMessage`.
    *
    * @overload
    * @param {string} reason
+   *   Reason for message, should use markdown.
    * @param {string | null | undefined} [origin]
+   *   Place in code where the message originates (optional).
    * @returns
+   *   Instance of `VFileMessage`.
    *
    * @overload
    * @param {Error | VFileMessage} cause
+   *   Original error cause of the message.
    * @param {Node | NodeLike | null | undefined} parent
+   *   Node or node-like, used for `ancestors` and `place`.
    * @param {string | null | undefined} [origin]
+   *   Place in code where the message originates (optional).
    * @returns
+   *   Instance of `VFileMessage`.
    *
    * @overload
    * @param {Error | VFileMessage} cause
+   *   Original error cause of the message.
    * @param {Point | Position | null | undefined} place
+   *   Place of message.
    * @param {string | null | undefined} [origin]
+   *   Place in code where the message originates (optional).
    * @returns
+   *   Instance of `VFileMessage`.
    *
    * @overload
    * @param {Error | VFileMessage} cause
+   *   Original error cause of the message.
    * @param {string | null | undefined} [origin]
+   *   Place in code where the message originates (optional).
    * @returns
+   *   Instance of `VFileMessage`.
    *
    * @param {Error | VFileMessage | string} causeOrReason
    *   Reason for message, should use markdown.
@@ -4498,15 +4424,15 @@ var VFileMessage = class extends Error {
       options.cause = causeOrReason;
     }
     if (!options.ruleId && !options.source && typeof origin === "string") {
-      const index2 = origin.indexOf(":");
-      if (index2 === -1) {
+      const index3 = origin.indexOf(":");
+      if (index3 === -1) {
         options.ruleId = origin;
       } else {
-        options.source = origin.slice(0, index2);
-        options.ruleId = origin.slice(index2 + 1);
+        options.source = origin.slice(0, index3);
+        options.ruleId = origin.slice(index3 + 1);
       }
     }
-    if (!options.place && options.ancestors && options.ancestors) {
+    if (!options.place && options.ancestors) {
       const parent = options.ancestors[options.ancestors.length - 1];
       if (parent) {
         options.place = parent.position;
@@ -4532,24 +4458,27 @@ var VFileMessage = class extends Error {
     this.url = void 0;
   }
 };
-VFileMessage.prototype.file = "";
-VFileMessage.prototype.name = "";
-VFileMessage.prototype.reason = "";
-VFileMessage.prototype.message = "";
-VFileMessage.prototype.stack = "";
-VFileMessage.prototype.column = void 0;
-VFileMessage.prototype.line = void 0;
-VFileMessage.prototype.ancestors = void 0;
-VFileMessage.prototype.cause = void 0;
-VFileMessage.prototype.fatal = void 0;
-VFileMessage.prototype.place = void 0;
-VFileMessage.prototype.ruleId = void 0;
-VFileMessage.prototype.source = void 0;
+Object.defineProperties(VFileMessage.prototype, {
+  file: { configurable: true, enumerable: true, value: "", writable: true },
+  name: { configurable: true, enumerable: true, value: "", writable: true },
+  reason: { configurable: true, enumerable: true, value: "", writable: true },
+  message: { configurable: true, enumerable: true, value: "", writable: true },
+  stack: { configurable: true, enumerable: true, value: "", writable: true },
+  column: { configurable: true, enumerable: true, writable: true },
+  line: { configurable: true, enumerable: true, writable: true },
+  ancestors: { configurable: true, enumerable: true, writable: true },
+  cause: { configurable: true, enumerable: true, writable: true },
+  fatal: { configurable: true, enumerable: true, writable: true },
+  place: { configurable: true, enumerable: true, writable: true },
+  ruleId: { configurable: true, enumerable: true, writable: true },
+  source: { configurable: true, enumerable: true, writable: true }
+});
 
-// ../latest-dsh-compat-20261111/node_modules/hast-util-to-jsx-runtime/lib/index.js
+// node_modules/hast-util-to-jsx-runtime/lib/index.js
 var own = {}.hasOwnProperty;
 var emptyMap = /* @__PURE__ */ new Map();
 var cap2 = /[A-Z]/g;
+var dashLetter = /-([a-z])/g;
 var tableElements = /* @__PURE__ */ new Set(["table", "tbody", "thead", "tfoot", "tr"]);
 var tableCellElement = /* @__PURE__ */ new Set(["td", "th"]);
 var docs = "https://github.com/syntax-tree/hast-util-to-jsx-runtime";
@@ -4775,7 +4704,7 @@ function createJsxElementProps(state, node2) {
         crashEstree(state, node2.position);
       }
     } else {
-      const name3 = attribute.name;
+      const { name: name3 } = attribute;
       let value;
       if (attribute.value && typeof attribute.value === "object") {
         if (attribute.value.data && attribute.value.data.estree && state.evaluater) {
@@ -4797,10 +4726,10 @@ function createJsxElementProps(state, node2) {
 }
 function createChildren(state, node2) {
   const children = [];
-  let index2 = -1;
+  let index3 = -1;
   const countsByName = state.passKeys ? /* @__PURE__ */ new Map() : emptyMap;
-  while (++index2 < node2.children.length) {
-    const child = node2.children[index2];
+  while (++index3 < node2.children.length) {
+    const child = node2.children[index3];
     let key;
     if (state.passKeys) {
       const name3 = child.type === "element" ? child.tagName : child.type === "mdxJsxFlowElement" || child.type === "mdxJsxTextElement" ? child.name : void 0;
@@ -4816,18 +4745,15 @@ function createChildren(state, node2) {
   return children;
 }
 function createProperty(state, prop, value) {
-  const info = find(state.schema, prop);
   if (value === null || value === void 0 || typeof value === "number" && Number.isNaN(value)) {
     return;
   }
+  const info = find(state.schema, prop);
   if (Array.isArray(value)) {
     value = info.commaSeparated ? stringify(value) : stringify2(value);
   }
   if (info.property === "style") {
-    let styleObject = typeof value === "object" ? value : parseStyle(state, String(value));
-    if (state.stylePropertyNameCase === "css") {
-      styleObject = transformStylesToCssCasing(styleObject);
-    }
+    const styleObject = typeof value === "object" ? state.stylePropertyNameCase === "dom" ? value : transformStylesToCssCasing(value) : parseStyle(state, String(value));
     return ["style", styleObject];
   }
   return [
@@ -4836,8 +4762,21 @@ function createProperty(state, prop, value) {
   ];
 }
 function parseStyle(state, value) {
+  const result = {};
   try {
-    return (0, import_style_to_js.default)(value, { reactCompat: true });
+    StyleToObject(value, function(property, value2) {
+      if (property && value2) {
+        let name3 = property;
+        if (name3.slice(0, 2) !== "--") {
+          name3 = name3.toLowerCase();
+          if (state.stylePropertyNameCase === "dom") {
+            if (name3.slice(0, 4) === "-ms-") name3 = name3.slice(1);
+            name3 = name3.replace(dashLetter, toCamel);
+          }
+        }
+        result[name3] = value2;
+      }
+    });
   } catch (error) {
     if (state.ignoreInvalidStyle) {
       return {};
@@ -4856,6 +4795,7 @@ function parseStyle(state, value) {
     message.url = docs + "#cannot-parse-style-attribute";
     throw message;
   }
+  return result;
 }
 function findComponentFromName(state, name3, allowExpression) {
   let result;
@@ -4863,15 +4803,15 @@ function findComponentFromName(state, name3, allowExpression) {
     result = { type: "Literal", value: name3 };
   } else if (name3.includes(".")) {
     const identifiers = name3.split(".");
-    let index2 = -1;
+    let index3 = -1;
     let node2;
-    while (++index2 < identifiers.length) {
-      const prop = name(identifiers[index2]) ? { type: "Identifier", name: identifiers[index2] } : { type: "Literal", value: identifiers[index2] };
+    while (++index3 < identifiers.length) {
+      const prop = name(identifiers[index3]) ? { type: "Identifier", name: identifiers[index3] } : { type: "Literal", value: identifiers[index3] };
       node2 = node2 ? {
         type: "MemberExpression",
         object: node2,
         property: prop,
-        computed: Boolean(index2 && prop.type === "Literal"),
+        computed: Boolean(index3 && prop.type === "Literal"),
         optional: false
       } : prop;
     }
@@ -4917,6 +4857,7 @@ function transformStylesToCssCasing(domCasing) {
   return cssCasing;
 }
 function transformStyleToCssCasing(from) {
+  if (from.slice(0, 2) === "--") return from;
   let to = from.replace(cap2, toDash);
   if (to.slice(0, 3) === "ms-") to = "-" + to;
   return to;
@@ -4924,8 +4865,11 @@ function transformStyleToCssCasing(from) {
 function toDash($0) {
   return "-" + $0.toLowerCase();
 }
+function toCamel(_, $1) {
+  return $1.toUpperCase();
+}
 
-// ../latest-dsh-compat-20261111/node_modules/html-url-attributes/lib/index.js
+// node_modules/html-url-attributes/lib/index.js
 var urlAttributes = {
   action: ["form"],
   cite: ["blockquote", "del", "ins", "q"],
@@ -4950,11 +4894,11 @@ var urlAttributes = {
   ]
 };
 
-// ../latest-dsh-compat-20261111/node_modules/react-markdown/lib/index.js
+// node_modules/react-markdown/lib/index.js
 var import_jsx_runtime6 = require("react/jsx-runtime");
 var import_react4 = require("react");
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-string/lib/index.js
+// node_modules/mdast-util-to-string/lib/index.js
 var emptyOptions2 = {};
 function toString(value, options) {
   const settings = options || emptyOptions2;
@@ -4981,9 +4925,9 @@ function one2(value, includeImageAlt, includeHtml) {
 }
 function all(values, includeImageAlt, includeHtml) {
   const result = [];
-  let index2 = -1;
-  while (++index2 < values.length) {
-    result[index2] = one2(values[index2], includeImageAlt, includeHtml);
+  let index3 = -1;
+  while (++index3 < values.length) {
+    result[index3] = one2(values[index3], includeImageAlt, includeHtml);
   }
   return result.join("");
 }
@@ -4991,7 +4935,7 @@ function node(value) {
   return Boolean(value && typeof value === "object");
 }
 
-// ../latest-dsh-compat-20261111/node_modules/decode-named-character-reference/index.dom.js
+// node_modules/decode-named-character-reference/index.dom.js
 var element2 = document.createElement("i");
 function decodeNamedCharacterReference(value) {
   const characterReference2 = "&" + value + ";";
@@ -5003,7 +4947,7 @@ function decodeNamedCharacterReference(value) {
   return character === characterReference2 ? false : character;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-chunked/index.js
+// node_modules/micromark-util-chunked/index.js
 function splice(list4, start2, remove, items) {
   const end = list4.length;
   let chunkStart = 0;
@@ -5037,13 +4981,13 @@ function push(list4, items) {
   return items;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-combine-extensions/index.js
+// node_modules/micromark-util-combine-extensions/index.js
 var hasOwnProperty = {}.hasOwnProperty;
 function combineExtensions(extensions) {
   const all2 = {};
-  let index2 = -1;
-  while (++index2 < extensions.length) {
-    syntaxExtension(all2, extensions[index2]);
+  let index3 = -1;
+  while (++index3 < extensions.length) {
+    syntaxExtension(all2, extensions[index3]);
   }
   return all2;
 }
@@ -5068,16 +5012,16 @@ function syntaxExtension(all2, extension2) {
   }
 }
 function constructs(existing, list4) {
-  let index2 = -1;
+  let index3 = -1;
   const before = [];
-  while (++index2 < list4.length) {
+  while (++index3 < list4.length) {
     ;
-    (list4[index2].add === "after" ? existing : before).push(list4[index2]);
+    (list4[index3].add === "after" ? existing : before).push(list4[index3]);
   }
   splice(existing, 0, 0, before);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-decode-numeric-character-reference/index.js
+// node_modules/micromark-util-decode-numeric-character-reference/index.js
 function decodeNumericCharacterReference(value, base) {
   const code4 = Number.parseInt(value, base);
   if (
@@ -5095,12 +5039,12 @@ function decodeNumericCharacterReference(value, base) {
   return String.fromCodePoint(code4);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-normalize-identifier/index.js
+// node_modules/micromark-util-normalize-identifier/index.js
 function normalizeIdentifier(value) {
   return value.replace(/[\t\n\r ]+/g, " ").replace(/^ | $/g, "").toLowerCase().toUpperCase();
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-character/index.js
+// node_modules/micromark-util-character/index.js
 var asciiAlpha = regexCheck(/[A-Za-z]/);
 var asciiAlphanumeric = regexCheck(/[\dA-Za-z]/);
 var asciiAtext = regexCheck(/[#-'*+\--9=?A-Z^-~]/);
@@ -5132,23 +5076,23 @@ function regexCheck(regex) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-sanitize-uri/index.js
+// node_modules/micromark-util-sanitize-uri/index.js
 function normalizeUri(value) {
   const result = [];
-  let index2 = -1;
+  let index3 = -1;
   let start2 = 0;
   let skip = 0;
-  while (++index2 < value.length) {
-    const code4 = value.charCodeAt(index2);
+  while (++index3 < value.length) {
+    const code4 = value.charCodeAt(index3);
     let replace2 = "";
-    if (code4 === 37 && asciiAlphanumeric(value.charCodeAt(index2 + 1)) && asciiAlphanumeric(value.charCodeAt(index2 + 2))) {
+    if (code4 === 37 && asciiAlphanumeric(value.charCodeAt(index3 + 1)) && asciiAlphanumeric(value.charCodeAt(index3 + 2))) {
       skip = 2;
     } else if (code4 < 128) {
       if (!/[!#$&-;=?-Z_a-z~]/.test(String.fromCharCode(code4))) {
         replace2 = String.fromCharCode(code4);
       }
     } else if (code4 > 55295 && code4 < 57344) {
-      const next = value.charCodeAt(index2 + 1);
+      const next = value.charCodeAt(index3 + 1);
       if (code4 < 56320 && next > 56319 && next < 57344) {
         replace2 = String.fromCharCode(code4, next);
         skip = 1;
@@ -5159,19 +5103,19 @@ function normalizeUri(value) {
       replace2 = String.fromCharCode(code4);
     }
     if (replace2) {
-      result.push(value.slice(start2, index2), encodeURIComponent(replace2));
-      start2 = index2 + skip + 1;
+      result.push(value.slice(start2, index3), encodeURIComponent(replace2));
+      start2 = index3 + skip + 1;
       replace2 = "";
     }
     if (skip) {
-      index2 += skip;
+      index3 += skip;
       skip = 0;
     }
   }
   return result.join("") + value.slice(start2);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-factory-space/index.js
+// node_modules/micromark-factory-space/index.js
 function factorySpace(effects, ok3, type, max) {
   const limit = max ? max - 1 : Infinity;
   let size = 0;
@@ -5216,7 +5160,7 @@ function factorySpaceMinMax(effects, ok3, nok, type, min, max) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark/lib/initialize/content.js
+// node_modules/micromark/lib/initialize/content.js
 var content = {
   tokenize: initializeContent
 };
@@ -5266,7 +5210,7 @@ function initializeContent(effects) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-edit-map/index.js
+// node_modules/micromark-util-edit-map/index.js
 var EditMap = class {
   /**
    * Create a new edit map.
@@ -5290,8 +5234,8 @@ var EditMap = class {
    * @returns {undefined}
    *   Nothing.
    */
-  add(index2, remove, add) {
-    addImplementation(this, index2, remove, add, false);
+  add(index3, remove, add) {
+    addImplementation(this, index3, remove, add, false);
   }
   /**
    * Create an edit: but insert `add` before existing additions, instead of
@@ -5306,8 +5250,8 @@ var EditMap = class {
    * @returns {undefined}
    *   Nothing.
    */
-  addBefore(index2, remove, add) {
-    addImplementation(this, index2, remove, add, true);
+  addBefore(index3, remove, add) {
+    addImplementation(this, index3, remove, add, true);
   }
   /**
    * Done, change the events.
@@ -5324,12 +5268,12 @@ var EditMap = class {
     if (this.map.length === 0) {
       return;
     }
-    let index2 = this.map.length;
+    let index3 = this.map.length;
     const vecs = [];
-    while (index2 > 0) {
-      index2 -= 1;
-      vecs.push(events.slice(this.map[index2][0] + this.map[index2][1]), this.map[index2][2]);
-      events.length = this.map[index2][0];
+    while (index3 > 0) {
+      index3 -= 1;
+      vecs.push(events.slice(this.map[index3][0] + this.map[index3][1]), this.map[index3][2]);
+      events.length = this.map[index3][0];
     }
     vecs.push(events.slice());
     events.length = 0;
@@ -5364,7 +5308,7 @@ function addImplementation(editMap, at2, remove, add, before) {
   editMap.index.set(at2, change);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark/lib/initialize/document.js
+// node_modules/micromark/lib/initialize/document.js
 var document2 = {
   tokenize: initializeDocument
 };
@@ -5404,16 +5348,16 @@ function initializeDocument(effects) {
         }
       }
       exitContainers(continued);
-      let index2 = indexBeforeExits;
-      while (index2 < self2.events.length) {
-        self2.events[index2][1].end = {
+      let index3 = indexBeforeExits;
+      while (index3 < self2.events.length) {
+        self2.events[index3][1].end = {
           ...point4
         };
-        index2++;
+        index3++;
       }
       const editMap = new EditMap();
       editMap.add(indexBeforeFlow + 1, 0, self2.events.slice(indexBeforeExits));
-      editMap.add(indexBeforeExits, index2 - indexBeforeExits, []);
+      editMap.add(indexBeforeExits, index3 - indexBeforeExits, []);
       editMap.consume(self2.events);
       return checkNewContainers(code4);
     }
@@ -5500,13 +5444,13 @@ function initializeDocument(effects) {
     childFlow.defineSkip(token.start);
     childFlow.write(stream);
     if (self2.parser.lazy[token.start.line]) {
-      let index2 = childFlow.events.length;
-      while (index2--) {
+      let index3 = childFlow.events.length;
+      while (index3--) {
         if (
           // The token starts before the line ending…
-          childFlow.events[index2][1].start.offset < lineStartOffset && // …and either is not ended yet…
-          (!childFlow.events[index2][1].end || // …or ends after it.
-          childFlow.events[index2][1].end.offset > lineStartOffset)
+          childFlow.events[index3][1].start.offset < lineStartOffset && // …and either is not ended yet…
+          (!childFlow.events[index3][1].end || // …or ends after it.
+          childFlow.events[index3][1].end.offset > lineStartOffset)
         ) {
           return;
         }
@@ -5525,23 +5469,23 @@ function initializeDocument(effects) {
         }
       }
       exitContainers(continued);
-      index2 = indexBeforeExits;
-      while (index2 < self2.events.length) {
-        self2.events[index2][1].end = {
+      index3 = indexBeforeExits;
+      while (index3 < self2.events.length) {
+        self2.events[index3][1].end = {
           ...point4
         };
-        index2++;
+        index3++;
       }
       const editMap = new EditMap();
       editMap.add(indexBeforeFlow + 1, 0, self2.events.slice(indexBeforeExits));
-      editMap.add(indexBeforeExits, index2 - indexBeforeExits, []);
+      editMap.add(indexBeforeExits, index3 - indexBeforeExits, []);
       editMap.consume(self2.events);
     }
   }
   function exitContainers(size) {
-    let index2 = stack.length;
-    while (index2-- > size) {
-      const entry = stack[index2];
+    let index3 = stack.length;
+    while (index3-- > size) {
+      const entry = stack[index3];
       self2.containerState = entry[1];
       entry[0].exit.call(self2, effects);
     }
@@ -5558,7 +5502,7 @@ function tokenizeContainer(effects, ok3, nok) {
   return factorySpace(effects, effects.attempt(this.parser.constructs.document, ok3, nok), "linePrefix", this.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-classify-character/index.js
+// node_modules/micromark-util-classify-character/index.js
 function classifyCharacter(code4) {
   if (code4 === null || markdownLineEndingOrSpace(code4) || unicodeWhitespace(code4)) {
     return 1;
@@ -5568,12 +5512,12 @@ function classifyCharacter(code4) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-resolve-all/index.js
+// node_modules/micromark-util-resolve-all/index.js
 function resolveAll(constructs2, events, context) {
   const called = [];
-  let index2 = -1;
-  while (++index2 < constructs2.length) {
-    const resolve = constructs2[index2].resolveAll;
+  let index3 = -1;
+  while (++index3 < constructs2.length) {
+    const resolve = constructs2[index3].resolveAll;
     if (resolve && !called.includes(resolve)) {
       events = resolve(events, context);
       called.push(resolve);
@@ -5582,30 +5526,30 @@ function resolveAll(constructs2, events, context) {
   return events;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/attention.js
+// node_modules/micromark-core-commonmark/lib/attention.js
 var attention = {
   name: "attention",
   resolveAll: resolveAllAttention,
   tokenize: tokenizeAttention
 };
 function resolveAllAttention(events, context) {
-  let index2 = -1;
+  let index3 = -1;
   let nextEvents;
-  while (++index2 < events.length) {
-    if (events[index2][0] === "enter" && events[index2][1].type === "attentionSequence" && events[index2][1]._close) {
-      let open = index2;
+  while (++index3 < events.length) {
+    if (events[index3][0] === "enter" && events[index3][1].type === "attentionSequence" && events[index3][1]._close) {
+      let open = index3;
       while (open--) {
         if (events[open][0] === "exit" && events[open][1].type === "attentionSequence" && events[open][1]._open && // If the markers are the same:
-        context.sliceSerialize(events[open][1]).charCodeAt(0) === context.sliceSerialize(events[index2][1]).charCodeAt(0)) {
-          if ((events[open][1]._close || events[index2][1]._open) && (events[index2][1].end.offset - events[index2][1].start.offset) % 3 && !((events[open][1].end.offset - events[open][1].start.offset + events[index2][1].end.offset - events[index2][1].start.offset) % 3)) {
+        context.sliceSerialize(events[open][1]).charCodeAt(0) === context.sliceSerialize(events[index3][1]).charCodeAt(0)) {
+          if ((events[open][1]._close || events[index3][1]._open) && (events[index3][1].end.offset - events[index3][1].start.offset) % 3 && !((events[open][1].end.offset - events[open][1].start.offset + events[index3][1].end.offset - events[index3][1].start.offset) % 3)) {
             continue;
           }
-          const use = events[open][1].end.offset - events[open][1].start.offset > 1 && events[index2][1].end.offset - events[index2][1].start.offset > 1 ? 2 : 1;
+          const use = events[open][1].end.offset - events[open][1].start.offset > 1 && events[index3][1].end.offset - events[index3][1].start.offset > 1 ? 2 : 1;
           const start2 = {
             ...events[open][1].end
           };
           const end = {
-            ...events[index2][1].start
+            ...events[index3][1].start
           };
           movePoint(start2, -use);
           movePoint(end, use);
@@ -5619,7 +5563,7 @@ function resolveAllAttention(events, context) {
           const closingSequence = {
             type: use > 1 ? "strongSequence" : "emphasisSequence",
             start: {
-              ...events[index2][1].start
+              ...events[index3][1].start
             },
             end
           };
@@ -5629,7 +5573,7 @@ function resolveAllAttention(events, context) {
               ...events[open][1].end
             },
             end: {
-              ...events[index2][1].start
+              ...events[index3][1].start
             }
           };
           const group = {
@@ -5644,7 +5588,7 @@ function resolveAllAttention(events, context) {
           events[open][1].end = {
             ...openingSequence.start
           };
-          events[index2][1].start = {
+          events[index3][1].start = {
             ...closingSequence.end
           };
           nextEvents = [];
@@ -5652,24 +5596,24 @@ function resolveAllAttention(events, context) {
             nextEvents = push(nextEvents, [["enter", events[open][1], context], ["exit", events[open][1], context]]);
           }
           nextEvents = push(nextEvents, [["enter", group, context], ["enter", openingSequence, context], ["exit", openingSequence, context], ["enter", text8, context]]);
-          nextEvents = push(nextEvents, resolveAll(context.parser.constructs.insideSpan.null, events.slice(open + 1, index2), context));
+          nextEvents = push(nextEvents, resolveAll(context.parser.constructs.insideSpan.null, events.slice(open + 1, index3), context));
           nextEvents = push(nextEvents, [["exit", text8, context], ["enter", closingSequence, context], ["exit", closingSequence, context], ["exit", group, context]]);
           let offset2 = 0;
-          if (events[index2][1].end.offset - events[index2][1].start.offset) {
+          if (events[index3][1].end.offset - events[index3][1].start.offset) {
             offset2 = 2;
-            nextEvents = push(nextEvents, [["enter", events[index2][1], context], ["exit", events[index2][1], context]]);
+            nextEvents = push(nextEvents, [["enter", events[index3][1], context], ["exit", events[index3][1], context]]);
           }
-          splice(events, open - 1, index2 - open + 3, nextEvents);
-          index2 = open + nextEvents.length - offset2 - 2;
+          splice(events, open - 1, index3 - open + 3, nextEvents);
+          index3 = open + nextEvents.length - offset2 - 2;
           break;
         }
       }
     }
   }
-  index2 = -1;
-  while (++index2 < events.length) {
-    if (events[index2][1].type === "attentionSequence") {
-      events[index2][1].type = "data";
+  index3 = -1;
+  while (++index3 < events.length) {
+    if (events[index3][1].type === "attentionSequence") {
+      events[index3][1].type = "data";
     }
   }
   return events;
@@ -5705,7 +5649,7 @@ function movePoint(point4, offset2) {
   point4._bufferIndex += offset2;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/autolink.js
+// node_modules/micromark-core-commonmark/lib/autolink.js
 var autolink = {
   name: "autolink",
   tokenize: tokenizeAutolink
@@ -5806,7 +5750,7 @@ function tokenizeAutolink(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/blank-line.js
+// node_modules/micromark-core-commonmark/lib/blank-line.js
 var blankLine = {
   partial: true,
   tokenize: tokenizeBlankLine
@@ -5821,7 +5765,7 @@ function tokenizeBlankLine(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/block-quote.js
+// node_modules/micromark-core-commonmark/lib/block-quote.js
 var blockQuote = {
   continuation: {
     tokenize: tokenizeBlockQuoteContinuation
@@ -5879,7 +5823,7 @@ function exit(effects) {
   effects.exit("blockQuote");
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/character-escape.js
+// node_modules/micromark-core-commonmark/lib/character-escape.js
 var characterEscape = {
   name: "characterEscape",
   tokenize: tokenizeCharacterEscape
@@ -5905,7 +5849,7 @@ function tokenizeCharacterEscape(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/character-reference.js
+// node_modules/micromark-core-commonmark/lib/character-reference.js
 var characterReference = {
   name: "characterReference",
   tokenize: tokenizeCharacterReference
@@ -5970,7 +5914,7 @@ function tokenizeCharacterReference(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/partial-non-lazy-continuation.js
+// node_modules/micromark-core-commonmark/lib/partial-non-lazy-continuation.js
 var nonLazyContinuation = {
   partial: true,
   tokenize: tokenizeNonLazyContinuation
@@ -5992,7 +5936,7 @@ function tokenizeNonLazyContinuation(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/code-fenced.js
+// node_modules/micromark-core-commonmark/lib/code-fenced.js
 var codeFenced = {
   concrete: true,
   name: "codeFenced",
@@ -6155,7 +6099,7 @@ function tokenizeCodeFenced(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/code-indented.js
+// node_modules/micromark-core-commonmark/lib/code-indented.js
 var codeIndented = {
   name: "codeIndented",
   tokenize: tokenizeCodeIndented
@@ -6213,7 +6157,7 @@ function tokenizeFurtherStart(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/code-text.js
+// node_modules/micromark-core-commonmark/lib/code-text.js
 var codeText = {
   name: "codeText",
   previous,
@@ -6223,12 +6167,12 @@ var codeText = {
 function resolveCodeText(events) {
   let tailExitIndex = events.length - 4;
   let headEnterIndex = 3;
-  let index2;
+  let index3;
   let enter;
   if ((events[headEnterIndex][1].type === "lineEnding" || events[headEnterIndex][1].type === "space") && (events[tailExitIndex][1].type === "lineEnding" || events[tailExitIndex][1].type === "space")) {
-    index2 = headEnterIndex;
-    while (++index2 < tailExitIndex) {
-      if (events[index2][1].type === "codeTextData") {
+    index3 = headEnterIndex;
+    while (++index3 < tailExitIndex) {
+      if (events[index3][1].type === "codeTextData") {
         events[headEnterIndex][1].type = "codeTextPadding";
         events[tailExitIndex][1].type = "codeTextPadding";
         headEnterIndex += 2;
@@ -6237,20 +6181,20 @@ function resolveCodeText(events) {
       }
     }
   }
-  index2 = headEnterIndex - 1;
+  index3 = headEnterIndex - 1;
   tailExitIndex++;
-  while (++index2 <= tailExitIndex) {
+  while (++index3 <= tailExitIndex) {
     if (enter === void 0) {
-      if (index2 !== tailExitIndex && events[index2][1].type !== "lineEnding") {
-        enter = index2;
+      if (index3 !== tailExitIndex && events[index3][1].type !== "lineEnding") {
+        enter = index3;
       }
-    } else if (index2 === tailExitIndex || events[index2][1].type === "lineEnding") {
+    } else if (index3 === tailExitIndex || events[index3][1].type === "lineEnding") {
       events[enter][1].type = "codeTextData";
-      if (index2 !== enter + 2) {
-        events[enter][1].end = events[index2 - 1][1].end;
-        events.splice(enter + 2, index2 - enter - 2);
-        tailExitIndex -= index2 - enter - 2;
-        index2 = enter + 2;
+      if (index3 !== enter + 2) {
+        events[enter][1].end = events[index3 - 1][1].end;
+        events.splice(enter + 2, index3 - enter - 2);
+        tailExitIndex -= index3 - enter - 2;
+        index3 = enter + 2;
       }
       enter = void 0;
     }
@@ -6328,7 +6272,7 @@ function tokenizeCodeText(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-subtokenize/lib/splice-buffer.js
+// node_modules/micromark-util-subtokenize/lib/splice-buffer.js
 var SpliceBuffer = class {
   /**
    * @param {ReadonlyArray<T> | null | undefined} [initial]
@@ -6349,12 +6293,12 @@ var SpliceBuffer = class {
    * @return {T}
    *   Item.
    */
-  get(index2) {
-    if (index2 < 0 || index2 >= this.left.length + this.right.length) {
-      throw new RangeError("Cannot access index `" + index2 + "` in a splice buffer of size `" + (this.left.length + this.right.length) + "`");
+  get(index3) {
+    if (index3 < 0 || index3 >= this.left.length + this.right.length) {
+      throw new RangeError("Cannot access index `" + index3 + "` in a splice buffer of size `" + (this.left.length + this.right.length) + "`");
     }
-    if (index2 < this.left.length) return this.left[index2];
-    return this.right[this.right.length - index2 + this.left.length - 1];
+    if (index3 < this.left.length) return this.left[index3];
+    return this.right[this.right.length - index3 + this.left.length - 1];
   }
   /**
    * The length of the splice buffer, one greater than the largest index in the
@@ -6521,10 +6465,10 @@ function chunkedPush(list4, right) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-subtokenize/index.js
+// node_modules/micromark-util-subtokenize/index.js
 function subtokenize(eventsArray) {
   const jumps = {};
-  let index2 = -1;
+  let index3 = -1;
   let event;
   let lineIndex;
   let otherIndex;
@@ -6533,12 +6477,12 @@ function subtokenize(eventsArray) {
   let subevents;
   let more;
   const events = new SpliceBuffer(eventsArray);
-  while (++index2 < events.length) {
-    while (index2 in jumps) {
-      index2 = jumps[index2];
+  while (++index3 < events.length) {
+    while (index3 in jumps) {
+      index3 = jumps[index3];
     }
-    event = events.get(index2);
-    if (index2 && event[1].type === "chunkFlow" && events.get(index2 - 1)[1].type === "listItemPrefix") {
+    event = events.get(index3);
+    if (index3 && event[1].type === "chunkFlow" && events.get(index3 - 1)[1].type === "listItemPrefix") {
       subevents = event[1]._tokenizer.events;
       otherIndex = 0;
       if (otherIndex < subevents.length && subevents[otherIndex][1].type === "lineEndingBlank") {
@@ -6558,12 +6502,12 @@ function subtokenize(eventsArray) {
     }
     if (event[0] === "enter") {
       if (event[1].contentType) {
-        Object.assign(jumps, subcontent(events, index2));
-        index2 = jumps[index2];
+        Object.assign(jumps, subcontent(events, index3));
+        index3 = jumps[index3];
         more = true;
       }
     } else if (event[1]._container) {
-      otherIndex = index2;
+      otherIndex = index3;
       lineIndex = void 0;
       while (otherIndex--) {
         otherEvent = events.get(otherIndex);
@@ -6584,9 +6528,9 @@ function subtokenize(eventsArray) {
         event[1].end = {
           ...events.get(lineIndex)[1].start
         };
-        parameters = events.slice(lineIndex, index2);
+        parameters = events.slice(lineIndex, index3);
         parameters.unshift(event);
-        events.splice(lineIndex, index2 - lineIndex + 1, parameters);
+        events.splice(lineIndex, index3 - lineIndex + 1, parameters);
       }
     }
   }
@@ -6610,7 +6554,7 @@ function subcontent(events, eventIndex) {
   const gaps = {};
   let stream;
   let previous3;
-  let index2 = -1;
+  let index3 = -1;
   let current2 = token;
   let adjust = 0;
   let start2 = 0;
@@ -6639,12 +6583,12 @@ function subcontent(events, eventIndex) {
     current2 = current2.next;
   }
   current2 = token;
-  while (++index2 < childEvents.length) {
+  while (++index3 < childEvents.length) {
     if (
       // Find a void token that includes a break.
-      childEvents[index2][0] === "exit" && childEvents[index2 - 1][0] === "enter" && childEvents[index2][1].type === childEvents[index2 - 1][1].type && childEvents[index2][1].start.line !== childEvents[index2][1].end.line
+      childEvents[index3][0] === "exit" && childEvents[index3 - 1][0] === "enter" && childEvents[index3][1].type === childEvents[index3 - 1][1].type && childEvents[index3][1].start.line !== childEvents[index3][1].end.line
     ) {
-      start2 = index2 + 1;
+      start2 = index3 + 1;
       breaks.push(start2);
       current2._tokenizer = void 0;
       current2.previous = void 0;
@@ -6658,23 +6602,23 @@ function subcontent(events, eventIndex) {
   } else {
     breaks.pop();
   }
-  index2 = breaks.length;
-  while (index2--) {
-    const slice = childEvents.slice(breaks[index2], breaks[index2 + 1]);
+  index3 = breaks.length;
+  while (index3--) {
+    const slice = childEvents.slice(breaks[index3], breaks[index3 + 1]);
     const start3 = startPositions.pop();
     jumps.push([start3, start3 + slice.length - 1]);
     events.splice(start3, 2, slice);
   }
   jumps.reverse();
-  index2 = -1;
-  while (++index2 < jumps.length) {
-    gaps[adjust + jumps[index2][0]] = adjust + jumps[index2][1];
-    adjust += jumps[index2][1] - jumps[index2][0] - 1;
+  index3 = -1;
+  while (++index3 < jumps.length) {
+    gaps[adjust + jumps[index3][0]] = adjust + jumps[index3][1];
+    adjust += jumps[index3][1] - jumps[index3][0] - 1;
   }
   return gaps;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/content.js
+// node_modules/micromark-core-commonmark/lib/content.js
 var content2 = {
   resolve: resolveContent,
   tokenize: tokenizeContent
@@ -6745,7 +6689,7 @@ function tokenizeContinuation(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-factory-destination/index.js
+// node_modules/micromark-factory-destination/index.js
 function factoryDestination(effects, ok3, nok, type, literalType, literalMarkerType, rawType, stringType, max) {
   const limit = max || Number.POSITIVE_INFINITY;
   let balance = 0;
@@ -6837,7 +6781,7 @@ function factoryDestination(effects, ok3, nok, type, literalType, literalMarkerT
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-factory-label/index.js
+// node_modules/micromark-factory-label/index.js
 function factoryLabel(effects, ok3, nok, type, markerType, stringType) {
   const self2 = this;
   let size = 0;
@@ -6898,7 +6842,7 @@ function factoryLabel(effects, ok3, nok, type, markerType, stringType) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-factory-title/index.js
+// node_modules/micromark-factory-title/index.js
 function factoryTitle(effects, ok3, nok, type, markerType, stringType) {
   let marker;
   return start2;
@@ -6960,7 +6904,7 @@ function factoryTitle(effects, ok3, nok, type, markerType, stringType) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-factory-whitespace/index.js
+// node_modules/micromark-factory-whitespace/index.js
 function factoryWhitespace(effects, ok3) {
   let seen;
   return start2;
@@ -6979,7 +6923,7 @@ function factoryWhitespace(effects, ok3) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/definition.js
+// node_modules/micromark-core-commonmark/lib/definition.js
 var definition = {
   name: "definition",
   tokenize: tokenizeDefinition
@@ -7065,7 +7009,7 @@ function tokenizeTitleBefore(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/hard-break-escape.js
+// node_modules/micromark-core-commonmark/lib/hard-break-escape.js
 var hardBreakEscape = {
   name: "hardBreakEscape",
   tokenize: tokenizeHardBreakEscape
@@ -7086,7 +7030,7 @@ function tokenizeHardBreakEscape(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/heading-atx.js
+// node_modules/micromark-core-commonmark/lib/heading-atx.js
 var headingAtx = {
   name: "headingAtx",
   resolve: resolveHeadingAtx,
@@ -7175,7 +7119,7 @@ function tokenizeHeadingAtx(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-html-tag-name/index.js
+// node_modules/micromark-util-html-tag-name/index.js
 var htmlBlockNames = [
   "address",
   "article",
@@ -7242,7 +7186,7 @@ var htmlBlockNames = [
 ];
 var htmlRawNames = ["pre", "script", "style", "textarea"];
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/html-flow.js
+// node_modules/micromark-core-commonmark/lib/html-flow.js
 var htmlFlow = {
   concrete: true,
   name: "htmlFlow",
@@ -7254,16 +7198,16 @@ var blankLineBefore = {
   tokenize: tokenizeBlankLineBefore
 };
 function resolveToHtmlFlow(events) {
-  let index2 = events.length;
-  while (index2--) {
-    if (events[index2][0] === "enter" && events[index2][1].type === "htmlFlow") {
+  let index3 = events.length;
+  while (index3--) {
+    if (events[index3][0] === "enter" && events[index3][1].type === "htmlFlow") {
       break;
     }
   }
-  if (index2 > 1 && events[index2 - 2][1].type === "linePrefix") {
-    events[index2][1].start = events[index2 - 2][1].start;
-    events[index2 + 1][1].start = events[index2 - 2][1].start;
-    events.splice(index2 - 2, 2);
+  if (index3 > 1 && events[index3 - 2][1].type === "linePrefix") {
+    events[index3][1].start = events[index3 - 2][1].start;
+    events[index3 + 1][1].start = events[index3 - 2][1].start;
+    events.splice(index3 - 2, 2);
   }
   return events;
 }
@@ -7272,7 +7216,7 @@ function tokenizeHtmlFlow(effects, ok3, nok) {
   let marker;
   let closingTag;
   let buffer;
-  let index2;
+  let index3;
   let markerB;
   return start2;
   function start2(code4) {
@@ -7315,7 +7259,7 @@ function tokenizeHtmlFlow(effects, ok3, nok) {
     if (code4 === 91) {
       effects.consume(code4);
       marker = 5;
-      index2 = 0;
+      index3 = 0;
       return cdataOpenInside;
     }
     if (asciiAlpha(code4)) {
@@ -7334,9 +7278,9 @@ function tokenizeHtmlFlow(effects, ok3, nok) {
   }
   function cdataOpenInside(code4) {
     const value = "CDATA[";
-    if (code4 === value.charCodeAt(index2++)) {
+    if (code4 === value.charCodeAt(index3++)) {
       effects.consume(code4);
-      if (index2 === value.length) {
+      if (index3 === value.length) {
         return self2.interrupt ? ok3 : continuation;
       }
       return cdataOpenInside;
@@ -7601,7 +7545,7 @@ function tokenizeBlankLineBefore(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/html-text.js
+// node_modules/micromark-core-commonmark/lib/html-text.js
 var htmlText = {
   name: "htmlText",
   tokenize: tokenizeHtmlText
@@ -7609,7 +7553,7 @@ var htmlText = {
 function tokenizeHtmlText(effects, ok3, nok) {
   const self2 = this;
   let marker;
-  let index2;
+  let index3;
   let returnState;
   return start2;
   function start2(code4) {
@@ -7644,7 +7588,7 @@ function tokenizeHtmlText(effects, ok3, nok) {
     }
     if (code4 === 91) {
       effects.consume(code4);
-      index2 = 0;
+      index3 = 0;
       return cdataOpenInside;
     }
     if (asciiAlpha(code4)) {
@@ -7687,9 +7631,9 @@ function tokenizeHtmlText(effects, ok3, nok) {
   }
   function cdataOpenInside(code4) {
     const value = "CDATA[";
-    if (code4 === value.charCodeAt(index2++)) {
+    if (code4 === value.charCodeAt(index3++)) {
       effects.consume(code4);
-      return index2 === value.length ? cdata : cdataOpenInside;
+      return index3 === value.length ? cdata : cdataOpenInside;
     }
     return nok(code4);
   }
@@ -7907,7 +7851,7 @@ function tokenizeHtmlText(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/label-end.js
+// node_modules/micromark-core-commonmark/lib/label-end.js
 var labelEnd = {
   name: "labelEnd",
   resolveAll: resolveAllLabelEnd,
@@ -7924,15 +7868,15 @@ var referenceCollapsedConstruct = {
   tokenize: tokenizeReferenceCollapsed
 };
 function resolveAllLabelEnd(events) {
-  let index2 = -1;
+  let index3 = -1;
   const newEvents = [];
-  while (++index2 < events.length) {
-    const token = events[index2][1];
-    newEvents.push(events[index2]);
+  while (++index3 < events.length) {
+    const token = events[index3][1];
+    newEvents.push(events[index3]);
     if (token.type === "labelImage" || token.type === "labelLink" || token.type === "labelEnd") {
       const offset2 = token.type === "labelImage" ? 4 : 2;
       token.type = "data";
-      index2 += offset2;
+      index3 += offset2;
     }
   }
   if (events.length !== newEvents.length) {
@@ -7941,30 +7885,30 @@ function resolveAllLabelEnd(events) {
   return events;
 }
 function resolveToLabelEnd(events, context) {
-  let index2 = events.length;
+  let index3 = events.length;
   let offset2 = 0;
   let open;
   let close;
   let media;
-  while (index2--) {
-    const token = events[index2][1];
+  while (index3--) {
+    const token = events[index3][1];
     if (open) {
       if (token.type === "link" || token.type === "labelLink" && token._inactive) {
         break;
       }
-      if (events[index2][0] === "enter" && token.type === "labelLink") {
+      if (events[index3][0] === "enter" && token.type === "labelLink") {
         token._inactive = true;
       }
     } else if (close) {
-      if (events[index2][0] === "enter" && (token.type === "labelImage" || token.type === "labelLink") && !token._balanced) {
-        open = index2;
+      if (events[index3][0] === "enter" && (token.type === "labelImage" || token.type === "labelLink") && !token._balanced) {
+        open = index3;
         if (token.type !== "labelLink") {
           offset2 = 2;
           break;
         }
       }
     } else if (token.type === "labelEnd") {
-      close = index2;
+      close = index3;
     }
   }
   const group = {
@@ -8133,7 +8077,7 @@ function tokenizeReferenceCollapsed(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/label-start-image.js
+// node_modules/micromark-core-commonmark/lib/label-start-image.js
 var labelStartImage = {
   name: "labelStartImage",
   resolveAll: labelEnd.resolveAll,
@@ -8170,7 +8114,7 @@ function tokenizeLabelStartImage(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/label-start-link.js
+// node_modules/micromark-core-commonmark/lib/label-start-link.js
 var labelStartLink = {
   name: "labelStartLink",
   resolveAll: labelEnd.resolveAll,
@@ -8198,7 +8142,7 @@ function tokenizeLabelStartLink(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/line-ending.js
+// node_modules/micromark-core-commonmark/lib/line-ending.js
 var lineEnding = {
   name: "lineEnding",
   tokenize: tokenizeLineEnding
@@ -8213,7 +8157,7 @@ function tokenizeLineEnding(effects, ok3) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/thematic-break.js
+// node_modules/micromark-core-commonmark/lib/thematic-break.js
 var thematicBreak = {
   name: "thematicBreak",
   tokenize: tokenizeThematicBreak
@@ -8252,7 +8196,7 @@ function tokenizeThematicBreak(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/list.js
+// node_modules/micromark-core-commonmark/lib/list.js
 var list = {
   continuation: {
     tokenize: tokenizeListContinuation
@@ -8382,7 +8326,7 @@ function tokenizeListItemPrefixWhitespace(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-core-commonmark/lib/setext-underline.js
+// node_modules/micromark-core-commonmark/lib/setext-underline.js
 var setextUnderline = {
   name: "setextUnderline",
   resolveTo: resolveToSetextUnderline,
@@ -8390,25 +8334,25 @@ var setextUnderline = {
 };
 function resolveToSetextUnderline(events, context) {
   const editMap = new EditMap();
-  let index2 = events.length;
+  let index3 = events.length;
   let content3;
   let text8;
   let definition3;
-  while (index2--) {
-    if (events[index2][0] === "enter") {
-      if (events[index2][1].type === "content") {
-        content3 = index2;
+  while (index3--) {
+    if (events[index3][0] === "enter") {
+      if (events[index3][1].type === "content") {
+        content3 = index3;
         break;
       }
-      if (events[index2][1].type === "paragraph") {
-        text8 = index2;
+      if (events[index3][1].type === "paragraph") {
+        text8 = index3;
       }
     } else {
-      if (events[index2][1].type === "content") {
-        editMap.add(index2, 1, []);
+      if (events[index3][1].type === "content") {
+        editMap.add(index3, 1, []);
       }
-      if (!definition3 && events[index2][1].type === "definition") {
-        definition3 = index2;
+      if (!definition3 && events[index3][1].type === "definition") {
+        definition3 = index3;
       }
     }
   }
@@ -8440,11 +8384,11 @@ function tokenizeSetextUnderline(effects, ok3, nok) {
   let marker;
   return start2;
   function start2(code4) {
-    let index2 = self2.events.length;
+    let index3 = self2.events.length;
     let paragraph3;
-    while (index2--) {
-      if (self2.events[index2][1].type !== "lineEnding" && self2.events[index2][1].type !== "linePrefix" && self2.events[index2][1].type !== "content") {
-        paragraph3 = self2.events[index2][1].type === "paragraph";
+    while (index3--) {
+      if (self2.events[index3][1].type !== "lineEnding" && self2.events[index3][1].type !== "linePrefix" && self2.events[index3][1].type !== "content") {
+        paragraph3 = self2.events[index3][1].type === "paragraph";
         break;
       }
     }
@@ -8476,7 +8420,7 @@ function tokenizeSetextUnderline(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark/lib/initialize/flow.js
+// node_modules/micromark/lib/initialize/flow.js
 var flow = {
   tokenize: initializeFlow
 };
@@ -8514,7 +8458,7 @@ function initializeFlow(effects) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark/lib/initialize/text.js
+// node_modules/micromark/lib/initialize/text.js
 var resolver = {
   resolveAll: createResolver()
 };
@@ -8555,10 +8499,10 @@ function initializeFactory(field) {
         return true;
       }
       const list4 = constructs2[code4];
-      let index2 = -1;
+      let index3 = -1;
       if (list4) {
-        while (++index2 < list4.length) {
-          const item = list4[index2];
+        while (++index3 < list4.length) {
+          const item = list4[index3];
           if (!item.previous || item.previous.call(self2, self2.previous)) {
             return true;
           }
@@ -8571,19 +8515,19 @@ function initializeFactory(field) {
 function createResolver(extraResolver) {
   return resolveAllText;
   function resolveAllText(events, context) {
-    let index2 = -1;
+    let index3 = -1;
     let enter;
-    while (++index2 <= events.length) {
+    while (++index3 <= events.length) {
       if (enter === void 0) {
-        if (events[index2] && events[index2][1].type === "data") {
-          enter = index2;
-          index2++;
+        if (events[index3] && events[index3][1].type === "data") {
+          enter = index3;
+          index3++;
         }
-      } else if (!events[index2] || events[index2][1].type !== "data") {
-        if (index2 !== enter + 2) {
-          events[enter][1].end = events[index2 - 1][1].end;
-          events.splice(enter + 2, index2 - enter - 2);
-          index2 = enter + 2;
+      } else if (!events[index3] || events[index3][1].type !== "data") {
+        if (index3 !== enter + 2) {
+          events[enter][1].end = events[index3 - 1][1].end;
+          events.splice(enter + 2, index3 - enter - 2);
+          index3 = enter + 2;
         }
         enter = void 0;
       }
@@ -8598,12 +8542,12 @@ function resolveAllLineSuffixes(events, context) {
     if ((eventIndex === events.length || events[eventIndex][1].type === "lineEnding") && events[eventIndex - 1][1].type === "data") {
       const data2 = events[eventIndex - 1][1];
       const chunks = context.sliceStream(data2);
-      let index2 = chunks.length;
+      let index3 = chunks.length;
       let bufferIndex = -1;
       let size = 0;
       let tabs;
-      while (index2--) {
-        const chunk = chunks[index2];
+      while (index3--) {
+        const chunk = chunks[index3];
         if (typeof chunk === "string") {
           bufferIndex = chunk.length;
           while (chunk.charCodeAt(bufferIndex - 1) === 32) {
@@ -8619,7 +8563,7 @@ function resolveAllLineSuffixes(events, context) {
           size++;
         } else if (chunk === -1) {
         } else {
-          index2++;
+          index3++;
           break;
         }
       }
@@ -8630,8 +8574,8 @@ function resolveAllLineSuffixes(events, context) {
         const token = {
           type: eventIndex === events.length || tabs || size < 2 ? "lineSuffix" : "hardBreakTrailing",
           start: {
-            _bufferIndex: index2 ? bufferIndex : data2.start._bufferIndex + bufferIndex,
-            _index: data2.start._index + index2,
+            _bufferIndex: index3 ? bufferIndex : data2.start._bufferIndex + bufferIndex,
+            _index: data2.start._index + index3,
             line: data2.end.line,
             column: data2.end.column - size,
             offset: data2.end.offset - size
@@ -8656,7 +8600,7 @@ function resolveAllLineSuffixes(events, context) {
   return events;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark/lib/constructs.js
+// node_modules/micromark/lib/constructs.js
 var constructs_exports = {};
 __export(constructs_exports, {
   attentionMarkers: () => attentionMarkers,
@@ -8731,7 +8675,7 @@ var disable = {
   null: []
 };
 
-// ../latest-dsh-compat-20261111/node_modules/micromark/lib/create-tokenizer.js
+// node_modules/micromark/lib/create-tokenizer.js
 function createTokenizer(parser, initialize, from) {
   let point4 = {
     _bufferIndex: -1,
@@ -9013,11 +8957,11 @@ function sliceChunks(chunks, token) {
   return view;
 }
 function serializeChunks(chunks, expandTabs) {
-  let index2 = -1;
+  let index3 = -1;
   const result = [];
   let atTab;
-  while (++index2 < chunks.length) {
-    const chunk = chunks[index2];
+  while (++index3 < chunks.length) {
+    const chunk = chunks[index3];
     let value;
     if (typeof chunk === "string") {
       value = chunk;
@@ -9057,7 +9001,7 @@ function serializeChunks(chunks, expandTabs) {
   return result.join("");
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark/lib/parse.js
+// node_modules/micromark/lib/parse.js
 function parse(options) {
   const settings = options || {};
   const constructs2 = (
@@ -9083,14 +9027,14 @@ function parse(options) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark/lib/postprocess.js
+// node_modules/micromark/lib/postprocess.js
 function postprocess(events) {
   while (!subtokenize(events)) {
   }
   return events;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark/lib/preprocess.js
+// node_modules/micromark/lib/preprocess.js
 var search = /[\0\t\n\r]/g;
 function preprocess() {
   let column = 1;
@@ -9170,7 +9114,7 @@ function preprocess() {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-util-decode-string/index.js
+// node_modules/micromark-util-decode-string/index.js
 var characterEscapeOrReference = /\\([!-/:-@[-`{-~])|&(#(?:\d{1,7}|x[\da-f]{1,6})|[\da-z]{1,31});/gi;
 function decodeString(value) {
   return value.replace(characterEscapeOrReference, decode);
@@ -9188,7 +9132,7 @@ function decode($0, $1, $2) {
   return decodeNamedCharacterReference($2) || $0;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-from-markdown/lib/index.js
+// node_modules/mdast-util-from-markdown/lib/index.js
 var own2 = {}.hasOwnProperty;
 function fromMarkdown(value, encoding, options) {
   if (encoding && typeof encoding === "object") {
@@ -9319,11 +9263,11 @@ function compiler(options) {
     };
     const listStack = [];
     const prepared = [];
-    let index2 = -1;
-    while (++index2 < events.length) {
-      prepared.push(events[index2]);
-      if (events[index2][1].type === "listOrdered" || events[index2][1].type === "listUnordered") {
-        if (events[index2][0] === "enter") {
+    let index3 = -1;
+    while (++index3 < events.length) {
+      prepared.push(events[index3]);
+      if (events[index3][1].type === "listOrdered" || events[index3][1].type === "listUnordered") {
+        if (events[index3][0] === "enter") {
           listStack.push(prepared.length - 1);
         } else {
           const tail = listStack.pop();
@@ -9332,26 +9276,26 @@ function compiler(options) {
       }
     }
     events = prepared;
-    index2 = -1;
-    while (++index2 < events.length) {
-      const handler = config[events[index2][0]];
-      if (events[index2][0] === "enter" && config.beforeEnter.length > 0) {
+    index3 = -1;
+    while (++index3 < events.length) {
+      const handler = config[events[index3][0]];
+      if (events[index3][0] === "enter" && config.beforeEnter.length > 0) {
         callListeners(config.beforeEnter, {
           ...context,
-          sliceSerialize: events[index2][2].sliceSerialize
-        }, events[index2][1]);
+          sliceSerialize: events[index3][2].sliceSerialize
+        }, events[index3][1]);
       }
-      if (own2.call(handler, events[index2][1].type)) {
-        handler[events[index2][1].type].call({
+      if (own2.call(handler, events[index3][1].type)) {
+        handler[events[index3][1].type].call({
           ...context,
-          sliceSerialize: events[index2][2].sliceSerialize
-        }, events[index2][1]);
+          sliceSerialize: events[index3][2].sliceSerialize
+        }, events[index3][1]);
       }
-      if (events[index2][0] === "exit" && config.afterExit.length > 0) {
+      if (events[index3][0] === "exit" && config.afterExit.length > 0) {
         callListeners(config.afterExit, {
           ...context,
-          sliceSerialize: events[index2][2].sliceSerialize
-        }, events[index2][1]);
+          sliceSerialize: events[index3][2].sliceSerialize
+        }, events[index3][1]);
       }
     }
     if (context.tokenStack.length > 0) {
@@ -9371,21 +9315,21 @@ function compiler(options) {
         offset: 0
       })
     };
-    index2 = -1;
-    while (++index2 < config.transforms.length) {
-      tree = config.transforms[index2](tree) || tree;
+    index3 = -1;
+    while (++index3 < config.transforms.length) {
+      tree = config.transforms[index3](tree) || tree;
     }
     return tree;
   }
   function callListeners(listeners, context, token) {
-    let index2 = -1;
-    while (++index2 < listeners.length) {
-      listeners[index2].call(context, token);
+    let index3 = -1;
+    while (++index3 < listeners.length) {
+      listeners[index3].call(context, token);
     }
   }
   function prepareList(events, start2) {
     const end = events.length - 1;
-    let index2 = start2 - 1;
+    let index3 = start2 - 1;
     let containerBalance = -1;
     let listSpread = false;
     let listItem4;
@@ -9393,8 +9337,8 @@ function compiler(options) {
     let firstBlankLineIndex;
     let atMarker;
     const insertions = [];
-    while (++index2 <= end) {
-      const event = events[index2];
+    while (++index3 <= end) {
+      const event = events[index3];
       switch (event[1].type) {
         case "listUnordered":
         case "listOrdered":
@@ -9410,7 +9354,7 @@ function compiler(options) {
         case "lineEndingBlank": {
           if (event[0] === "enter") {
             if (listItem4 && !atMarker && !containerBalance && !firstBlankLineIndex) {
-              firstBlankLineIndex = index2;
+              firstBlankLineIndex = index3;
             }
             atMarker = void 0;
           }
@@ -9429,7 +9373,7 @@ function compiler(options) {
       }
       if (!containerBalance && event[0] === "enter" && event[1].type === "listItemPrefix" || containerBalance === -1 && event[0] === "exit" && (event[1].type === "listUnordered" || event[1].type === "listOrdered")) {
         if (listItem4) {
-          let tailIndex = index2;
+          let tailIndex = index3;
           lineIndex = void 0;
           while (tailIndex--) {
             const tailEvent = events[tailIndex];
@@ -9451,7 +9395,7 @@ function compiler(options) {
           }
           listItem4.end = Object.assign({}, lineIndex ? events[lineIndex][1].start : event[1].end);
           insertions.push({
-            at: lineIndex || index2,
+            at: lineIndex || index3,
             event: ["exit", listItem4, event[2]]
           });
         }
@@ -9465,7 +9409,7 @@ function compiler(options) {
           };
           listItem4 = item;
           insertions.push({
-            at: index2,
+            at: index3,
             event: ["enter", item, event[2]]
           });
           firstBlankLineIndex = void 0;
@@ -9475,12 +9419,12 @@ function compiler(options) {
     }
     const listEvents = events.splice(start2);
     let insertion = 0;
-    index2 = -1;
-    while (++index2 < listEvents.length) {
-      while (insertion < insertions.length && insertions[insertion].at === start2 + index2) {
+    index3 = -1;
+    while (++index3 < listEvents.length) {
+      while (insertion < insertions.length && insertions[insertion].at === start2 + index3) {
         events.push(insertions[insertion++].event);
       }
-      events.push(listEvents[index2]);
+      events.push(listEvents[index3]);
     }
     events[start2][1]._spread = listSpread;
   }
@@ -9893,9 +9837,9 @@ function point3(d) {
   };
 }
 function configure(combined, extensions) {
-  let index2 = -1;
-  while (++index2 < extensions.length) {
-    const value = extensions[index2];
+  let index3 = -1;
+  while (++index3 < extensions.length) {
+    const value = extensions[index3];
     if (Array.isArray(value)) {
       configure(combined, value);
     } else {
@@ -9958,7 +9902,7 @@ function defaultOnError(left, right) {
   }) + ") is still open");
 }
 
-// ../latest-dsh-compat-20261111/node_modules/remark-parse/lib/index.js
+// node_modules/remark-parse/lib/index.js
 function remarkParse(options) {
   const self2 = this;
   self2.parser = parser;
@@ -9975,7 +9919,7 @@ function remarkParse(options) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/blockquote.js
+// node_modules/mdast-util-to-hast/lib/handlers/blockquote.js
 function blockquote(state, node2) {
   const result = {
     type: "element",
@@ -9987,14 +9931,14 @@ function blockquote(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/break.js
+// node_modules/mdast-util-to-hast/lib/handlers/break.js
 function hardBreak(state, node2) {
   const result = { type: "element", tagName: "br", properties: {}, children: [] };
   state.patch(node2, result);
   return [state.applyData(node2, result), { type: "text", value: "\n" }];
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/code.js
+// node_modules/mdast-util-to-hast/lib/handlers/code.js
 function code(state, node2) {
   const value = node2.value ? node2.value + "\n" : "";
   const properties = {};
@@ -10018,7 +9962,7 @@ function code(state, node2) {
   return result;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/delete.js
+// node_modules/mdast-util-to-hast/lib/handlers/delete.js
 function strikethrough(state, node2) {
   const result = {
     type: "element",
@@ -10030,7 +9974,7 @@ function strikethrough(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/emphasis.js
+// node_modules/mdast-util-to-hast/lib/handlers/emphasis.js
 function emphasis(state, node2) {
   const result = {
     type: "element",
@@ -10042,12 +9986,12 @@ function emphasis(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/footnote-reference.js
+// node_modules/mdast-util-to-hast/lib/handlers/footnote-reference.js
 function footnoteReference(state, node2) {
   const clobberPrefix = typeof state.options.clobberPrefix === "string" ? state.options.clobberPrefix : "user-content-";
   const id = String(node2.identifier).toUpperCase();
   const safeId = normalizeUri(id.toLowerCase());
-  const index2 = state.footnoteOrder.indexOf(id);
+  const index3 = state.footnoteOrder.indexOf(id);
   let counter;
   let reuseCounter = state.footnoteCounts.get(id);
   if (reuseCounter === void 0) {
@@ -10055,7 +9999,7 @@ function footnoteReference(state, node2) {
     state.footnoteOrder.push(id);
     counter = state.footnoteOrder.length;
   } else {
-    counter = index2 + 1;
+    counter = index3 + 1;
   }
   reuseCounter += 1;
   state.footnoteCounts.set(id, reuseCounter);
@@ -10081,7 +10025,7 @@ function footnoteReference(state, node2) {
   return state.applyData(node2, sup);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/heading.js
+// node_modules/mdast-util-to-hast/lib/handlers/heading.js
 function heading(state, node2) {
   const result = {
     type: "element",
@@ -10093,7 +10037,7 @@ function heading(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/html.js
+// node_modules/mdast-util-to-hast/lib/handlers/html.js
 function html3(state, node2) {
   if (state.options.allowDangerousHtml) {
     const result = { type: "raw", value: node2.value };
@@ -10103,7 +10047,7 @@ function html3(state, node2) {
   return void 0;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/revert.js
+// node_modules/mdast-util-to-hast/lib/revert.js
 function revert(state, node2) {
   const subtype = node2.referenceType;
   let suffix = "]";
@@ -10131,14 +10075,17 @@ function revert(state, node2) {
   return contents;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/image-reference.js
+// node_modules/mdast-util-to-hast/lib/handlers/image-reference.js
 function imageReference(state, node2) {
   const id = String(node2.identifier).toUpperCase();
   const definition3 = state.definitionById.get(id);
   if (!definition3) {
     return revert(state, node2);
   }
-  const properties = { src: normalizeUri(definition3.url || ""), alt: node2.alt };
+  const properties = { src: normalizeUri(definition3.url || "") };
+  if (node2.alt !== null && node2.alt !== void 0) {
+    properties.alt = node2.alt;
+  }
   if (definition3.title !== null && definition3.title !== void 0) {
     properties.title = definition3.title;
   }
@@ -10147,7 +10094,7 @@ function imageReference(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/image.js
+// node_modules/mdast-util-to-hast/lib/handlers/image.js
 function image(state, node2) {
   const properties = { src: normalizeUri(node2.url) };
   if (node2.alt !== null && node2.alt !== void 0) {
@@ -10161,7 +10108,7 @@ function image(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/inline-code.js
+// node_modules/mdast-util-to-hast/lib/handlers/inline-code.js
 function inlineCode(state, node2) {
   const text8 = { type: "text", value: node2.value.replace(/\r?\n|\r/g, " ") };
   state.patch(node2, text8);
@@ -10175,7 +10122,7 @@ function inlineCode(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/link-reference.js
+// node_modules/mdast-util-to-hast/lib/handlers/link-reference.js
 function linkReference(state, node2) {
   const id = String(node2.identifier).toUpperCase();
   const definition3 = state.definitionById.get(id);
@@ -10196,7 +10143,7 @@ function linkReference(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/link.js
+// node_modules/mdast-util-to-hast/lib/handlers/link.js
 function link(state, node2) {
   const properties = { href: normalizeUri(node2.url) };
   if (node2.title !== null && node2.title !== void 0) {
@@ -10212,7 +10159,7 @@ function link(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/list-item.js
+// node_modules/mdast-util-to-hast/lib/handlers/list-item.js
 function listItem(state, node2, parent) {
   const results = state.all(node2);
   const loose = parent ? listLoose(parent) : listItemLoose(node2);
@@ -10238,10 +10185,10 @@ function listItem(state, node2, parent) {
     });
     properties.className = ["task-list-item"];
   }
-  let index2 = -1;
-  while (++index2 < results.length) {
-    const child = results[index2];
-    if (loose || index2 !== 0 || child.type !== "element" || child.tagName !== "p") {
+  let index3 = -1;
+  while (++index3 < results.length) {
+    const child = results[index3];
+    if (loose || index3 !== 0 || child.type !== "element" || child.tagName !== "p") {
       children.push({ type: "text", value: "\n" });
     }
     if (child.type === "element" && child.tagName === "p" && !loose) {
@@ -10262,29 +10209,29 @@ function listLoose(node2) {
   let loose = false;
   if (node2.type === "list") {
     loose = node2.spread || false;
-    const children = node2.children;
-    let index2 = -1;
-    while (!loose && ++index2 < children.length) {
-      loose = listItemLoose(children[index2]);
+    const { children } = node2;
+    let index3 = -1;
+    while (!loose && ++index3 < children.length) {
+      loose = listItemLoose(children[index3]);
     }
   }
   return loose;
 }
 function listItemLoose(node2) {
-  const spread = node2.spread;
+  const { spread } = node2;
   return spread === null || spread === void 0 ? node2.children.length > 1 : spread;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/list.js
+// node_modules/mdast-util-to-hast/lib/handlers/list.js
 function list2(state, node2) {
   const properties = {};
   const results = state.all(node2);
-  let index2 = -1;
+  let index3 = -1;
   if (typeof node2.start === "number" && node2.start !== 1) {
     properties.start = node2.start;
   }
-  while (++index2 < results.length) {
-    const child = results[index2];
+  while (++index3 < results.length) {
+    const child = results[index3];
     if (child.type === "element" && child.tagName === "li" && child.properties && Array.isArray(child.properties.className) && child.properties.className.includes("task-list-item")) {
       properties.className = ["contains-task-list"];
       break;
@@ -10300,7 +10247,7 @@ function list2(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/paragraph.js
+// node_modules/mdast-util-to-hast/lib/handlers/paragraph.js
 function paragraph(state, node2) {
   const result = {
     type: "element",
@@ -10312,14 +10259,14 @@ function paragraph(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/root.js
+// node_modules/mdast-util-to-hast/lib/handlers/root.js
 function root2(state, node2) {
   const result = { type: "root", children: state.wrap(state.all(node2)) };
   state.patch(node2, result);
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/strong.js
+// node_modules/mdast-util-to-hast/lib/handlers/strong.js
 function strong(state, node2) {
   const result = {
     type: "element",
@@ -10331,7 +10278,7 @@ function strong(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/table.js
+// node_modules/mdast-util-to-hast/lib/handlers/table.js
 function table(state, node2) {
   const rows = state.all(node2);
   const firstRow = rows.shift();
@@ -10368,7 +10315,7 @@ function table(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/table-row.js
+// node_modules/mdast-util-to-hast/lib/handlers/table-row.js
 function tableRow(state, node2, parent) {
   const siblings = parent ? parent.children : void 0;
   const rowIndex = siblings ? siblings.indexOf(node2) : 1;
@@ -10402,7 +10349,7 @@ function tableRow(state, node2, parent) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/table-cell.js
+// node_modules/mdast-util-to-hast/lib/handlers/table-cell.js
 function tableCell(state, node2) {
   const result = {
     type: "element",
@@ -10415,7 +10362,7 @@ function tableCell(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/trim-lines/index.js
+// node_modules/trim-lines/index.js
 var tab = 9;
 var space = 32;
 function trimLines(value) {
@@ -10455,14 +10402,14 @@ function trimLine(value, start2, end) {
   return endIndex > startIndex ? value.slice(startIndex, endIndex) : "";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/text.js
+// node_modules/mdast-util-to-hast/lib/handlers/text.js
 function text5(state, node2) {
   const result = { type: "text", value: trimLines(String(node2.value)) };
   state.patch(node2, result);
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/thematic-break.js
+// node_modules/mdast-util-to-hast/lib/handlers/thematic-break.js
 function thematicBreak2(state, node2) {
   const result = {
     type: "element",
@@ -10474,7 +10421,7 @@ function thematicBreak2(state, node2) {
   return state.applyData(node2, result);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/handlers/index.js
+// node_modules/mdast-util-to-hast/lib/handlers/index.js
 var handlers = {
   blockquote,
   break: hardBreak,
@@ -10509,7 +10456,7 @@ function ignore() {
   return void 0;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/@ungap/structured-clone/esm/types.js
+// node_modules/@ungap/structured-clone/esm/types.js
 var VOID = -1;
 var PRIMITIVE = 0;
 var ARRAY = 1;
@@ -10521,7 +10468,7 @@ var SET = 6;
 var ERROR = 7;
 var BIGINT = 8;
 
-// ../latest-dsh-compat-20261111/node_modules/@ungap/structured-clone/esm/deserialize.js
+// node_modules/@ungap/structured-clone/esm/deserialize.js
 var { defineProperty } = Object;
 var env = typeof self === "object" ? self : globalThis;
 var guard = (name3, init) => {
@@ -10537,28 +10484,28 @@ var guard = (name3, init) => {
   return new env[name3](init);
 };
 var deserializer = ($, _) => {
-  const as = (out, index2) => {
-    $.set(index2, out);
+  const as = (out, index3) => {
+    $.set(index3, out);
     return out;
   };
-  const unpair = (index2) => {
-    if ($.has(index2))
-      return $.get(index2);
-    const [type, value] = _[index2];
+  const unpair = (index3) => {
+    if ($.has(index3))
+      return $.get(index3);
+    const [type, value] = _[index3];
     switch (type) {
       case PRIMITIVE:
       case VOID:
-        return as(value, index2);
+        return as(value, index3);
       case ARRAY: {
-        const arr = as([], index2);
-        for (const index3 of value)
-          arr.push(unpair(index3));
+        const arr = as([], index3);
+        for (const index4 of value)
+          arr.push(unpair(index4));
         return arr;
       }
       case OBJECT: {
-        const object = as({}, index2);
-        for (const [key, index3] of value) {
-          const k = unpair(key), value2 = unpair(index3);
+        const object = as({}, index3);
+        for (const [key, index4] of value) {
+          const k = unpair(key), value2 = unpair(index4);
           if (k === "__proto__") defineProperty(object, k, {
             value: value2,
             configurable: true,
@@ -10570,34 +10517,34 @@ var deserializer = ($, _) => {
         return object;
       }
       case DATE:
-        return as(new Date(value), index2);
+        return as(new Date(value), index3);
       case REGEXP: {
         const { source, flags } = value;
-        return as(new RegExp(source, flags), index2);
+        return as(new RegExp(source, flags), index3);
       }
       case MAP: {
-        const map3 = as(/* @__PURE__ */ new Map(), index2);
-        for (const [key, index3] of value)
-          map3.set(unpair(key), unpair(index3));
+        const map3 = as(/* @__PURE__ */ new Map(), index3);
+        for (const [key, index4] of value)
+          map3.set(unpair(key), unpair(index4));
         return map3;
       }
       case SET: {
-        const set = as(/* @__PURE__ */ new Set(), index2);
-        for (const index3 of value)
-          set.add(unpair(index3));
+        const set = as(/* @__PURE__ */ new Set(), index3);
+        for (const index4 of value)
+          set.add(unpair(index4));
         return set;
       }
       case ERROR: {
         const { name: name3, message } = value;
         return as(
           typeof env[name3] === "function" ? guard(name3, message) : new Error(message),
-          index2
+          index3
         );
       }
       case BIGINT:
-        return as(BigInt(value), index2);
+        return as(BigInt(value), index3);
       case "BigInt":
-        return as(Object(BigInt(value)), index2);
+        return as(Object(BigInt(value)), index3);
       case "ArrayBuffer":
         return as(new Uint8Array(value).buffer, value);
       case "DataView": {
@@ -10607,13 +10554,13 @@ var deserializer = ($, _) => {
       case "-0":
         return -0;
     }
-    return as(guard(type, value), index2);
+    return as(guard(type, value), index3);
   };
   return unpair;
 };
 var deserialize = (serialized) => deserializer(/* @__PURE__ */ new Map(), serialized)(0);
 
-// ../latest-dsh-compat-20261111/node_modules/@ungap/structured-clone/esm/serialize.js
+// node_modules/@ungap/structured-clone/esm/serialize.js
 var EMPTY = "";
 var { toString: toString2 } = {};
 var { keys, is } = Object;
@@ -10647,9 +10594,9 @@ var typeOf = (value) => {
 var shouldSkip = ([TYPE, type]) => TYPE === PRIMITIVE && (type === "function" || type === "symbol");
 var serializer = (strict, json, $, _) => {
   const as = (out, value) => {
-    const index2 = _.push(out) - 1;
-    $.set(value, index2);
-    return index2;
+    const index3 = _.push(out) - 1;
+    $.set(value, index3);
+    return index3;
   };
   const pair2 = (value) => {
     if ($.has(value))
@@ -10689,10 +10636,10 @@ var serializer = (strict, json, $, _) => {
           return as([type, [...spread]], value);
         }
         const arr = [];
-        const index2 = as([TYPE, arr], value);
+        const index3 = as([TYPE, arr], value);
         for (const entry of value)
           arr.push(pair2(entry));
-        return index2;
+        return index3;
       }
       case OBJECT: {
         if (type) {
@@ -10708,12 +10655,12 @@ var serializer = (strict, json, $, _) => {
         if (json && "toJSON" in value)
           return pair2(value.toJSON());
         const entries = [];
-        const index2 = as([TYPE, entries], value);
+        const index3 = as([TYPE, entries], value);
         for (const key of keys(value)) {
           if (strict || !shouldSkip(typeOf(value[key])))
             entries.push([pair2(key), pair2(value[key])]);
         }
-        return index2;
+        return index3;
       }
       case DATE:
         return as([TYPE, isNaN(value.getTime()) ? EMPTY : value.toISOString()], value);
@@ -10723,21 +10670,21 @@ var serializer = (strict, json, $, _) => {
       }
       case MAP: {
         const entries = [];
-        const index2 = as([TYPE, entries], value);
+        const index3 = as([TYPE, entries], value);
         for (const [key, entry] of value) {
           if (strict || !(shouldSkip(typeOf(key)) || shouldSkip(typeOf(entry))))
             entries.push([pair2(key), pair2(entry)]);
         }
-        return index2;
+        return index3;
       }
       case SET: {
         const entries = [];
-        const index2 = as([TYPE, entries], value);
+        const index3 = as([TYPE, entries], value);
         for (const entry of value) {
           if (strict || !shouldSkip(typeOf(entry)))
             entries.push(pair2(entry));
         }
-        return index2;
+        return index3;
       }
     }
     const { message } = value;
@@ -10750,13 +10697,13 @@ var serialize = (value, { json, lossy } = {}) => {
   return serializer(!(json || lossy), !!json, /* @__PURE__ */ new Map(), _)(value), _;
 };
 
-// ../latest-dsh-compat-20261111/node_modules/@ungap/structured-clone/esm/index.js
+// node_modules/@ungap/structured-clone/esm/index.js
 var esm_default = typeof structuredClone === "function" ? (
   /* c8 ignore start */
   (any, options) => options && ("json" in options || "lossy" in options) ? deserialize(serialize(any, options)) : structuredClone(any)
 ) : (any, options) => deserialize(serialize(any, options));
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/footer.js
+// node_modules/mdast-util-to-hast/lib/footer.js
 function defaultFootnoteBackContent(_, rereferenceIndex) {
   const result = [{ type: "text", value: "\u21A9" }];
   if (rereferenceIndex > 1) {
@@ -10781,8 +10728,18 @@ function footer(state) {
   const footnoteLabelProperties = state.options.footnoteLabelProperties || {
     className: ["sr-only"]
   };
+  const contents = [];
   const listItems = [];
   let referenceIndex = -1;
+  while (++referenceIndex < state.footnoteOrder.length) {
+    const definition3 = state.footnoteById.get(
+      state.footnoteOrder[referenceIndex]
+    );
+    if (definition3) {
+      contents[referenceIndex] = state.all(definition3);
+    }
+  }
+  referenceIndex = -1;
   while (++referenceIndex < state.footnoteOrder.length) {
     const definition3 = state.footnoteById.get(
       state.footnoteOrder[referenceIndex]
@@ -10790,7 +10747,7 @@ function footer(state) {
     if (!definition3) {
       continue;
     }
-    const content3 = state.all(definition3);
+    const content3 = contents[referenceIndex];
     const id = String(definition3.identifier).toUpperCase();
     const safeId = normalizeUri(id.toLowerCase());
     let rereferenceIndex = 0;
@@ -10866,7 +10823,7 @@ function footer(state) {
   };
 }
 
-// ../latest-dsh-compat-20261111/node_modules/unist-util-is/lib/index.js
+// node_modules/unist-util-is/lib/index.js
 var convert = (
   // Note: overloads in JSDoc can’t yet use different `@template`s.
   /**
@@ -10907,15 +10864,15 @@ var convert = (
 );
 function anyFactory(tests) {
   const checks2 = [];
-  let index2 = -1;
-  while (++index2 < tests.length) {
-    checks2[index2] = convert(tests[index2]);
+  let index3 = -1;
+  while (++index3 < tests.length) {
+    checks2[index3] = convert(tests[index3]);
   }
   return castFactory(any);
   function any(...parameters) {
-    let index3 = -1;
-    while (++index3 < checks2.length) {
-      if (checks2[index3].apply(this, parameters)) return true;
+    let index4 = -1;
+    while (++index4 < checks2.length) {
+      if (checks2[index4].apply(this, parameters)) return true;
     }
     return false;
   }
@@ -10947,12 +10904,12 @@ function typeFactory(check2) {
 }
 function castFactory(testFunction) {
   return check2;
-  function check2(value, index2, parent) {
+  function check2(value, index3, parent) {
     return Boolean(
       looksLikeANode(value) && testFunction.call(
         this,
         value,
-        typeof index2 === "number" ? index2 : void 0,
+        typeof index3 === "number" ? index3 : void 0,
         parent || void 0
       )
     );
@@ -10965,12 +10922,12 @@ function looksLikeANode(value) {
   return value !== null && typeof value === "object" && "type" in value;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/unist-util-visit-parents/lib/color.js
+// node_modules/unist-util-visit-parents/lib/color.js
 function color(d) {
   return d;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/unist-util-visit-parents/lib/index.js
+// node_modules/unist-util-visit-parents/lib/index.js
 var empty2 = [];
 var CONTINUE = true;
 var EXIT = false;
@@ -11020,7 +10977,7 @@ function visitParents(tree, testOrEnterOrVisitors, enterOrVisitorsOrReverse, rev
   const is3 = convert(check2);
   const step = preorder ? 1 : -1;
   factory(tree, void 0, [])();
-  function factory(node2, index2, parents) {
+  function factory(node2, index3, parents) {
     const value = (
       /** @type {Record<string, unknown>} */
       node2 && typeof node2 === "object" ? node2 : {}
@@ -11039,10 +10996,10 @@ function visitParents(tree, testOrEnterOrVisitors, enterOrVisitorsOrReverse, rev
     }
     return visit2;
     function visit2() {
-      const matches = !check2 || is3(node2, index2, parents[parents.length - 1] || void 0);
+      const matches = !check2 || is3(node2, index3, parents[parents.length - 1] || void 0);
       let result = empty2;
       if (enter && matches) {
-        result = toResult(enter(node2, parents, index2));
+        result = toResult(enter(node2, parents, index3));
         if (result[0] === EXIT) {
           return result;
         }
@@ -11066,7 +11023,7 @@ function visitParents(tree, testOrEnterOrVisitors, enterOrVisitorsOrReverse, rev
         }
       }
       if (exit3 && matches) {
-        const exitResult = toResult(exit3(node2, parents, index2));
+        const exitResult = toResult(exit3(node2, parents, index3));
         if (exitResult[0] === SKIP) {
           throw new Error(
             "Unexpected value `" + exitResult[0] + "` from `exit`, expected `CONTINUE`, `EXIT`, index, or nothing"
@@ -11090,7 +11047,7 @@ function toResult(value) {
   return value === null || value === void 0 ? empty2 : [value];
 }
 
-// ../latest-dsh-compat-20261111/node_modules/unist-util-visit/lib/index.js
+// node_modules/unist-util-visit/lib/index.js
 function visit(tree, testOrEnterOrVisitors, enterOrVisitorsOrReverse, maybeReverse) {
   let check2;
   let visitors;
@@ -11120,12 +11077,12 @@ function wrapVisitors(visitors) {
 }
 function wrap(visitor) {
   return overload;
-  function overload(node2, parents, index2) {
-    return visitor(node2, index2, parents[parents.length - 1]);
+  function overload(node2, parents, index3) {
+    return visitor(node2, index3, parents[parents.length - 1]);
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/state.js
+// node_modules/mdast-util-to-hast/lib/state.js
 var own3 = {}.hasOwnProperty;
 var emptyOptions3 = {};
 function createState(tree, options) {
@@ -11149,16 +11106,19 @@ function createState(tree, options) {
   };
   visit(tree, function(node2) {
     if (node2.type === "definition" || node2.type === "footnoteDefinition") {
-      const map3 = node2.type === "definition" ? definitionById : footnoteById;
       const id = String(node2.identifier).toUpperCase();
-      if (!map3.has(id)) {
-        map3.set(id, node2);
+      if (node2.type === "definition") {
+        if (!definitionById.has(id)) {
+          definitionById.set(id, node2);
+        }
+      } else if (!footnoteById.has(id)) {
+        footnoteById.set(id, node2);
       }
     }
   });
   return state;
   function one3(node2, parent) {
-    const type = node2.type;
+    const { type } = node2;
     const handle2 = state.handlers[type];
     if (own3.call(state.handlers, type) && handle2) {
       return handle2(state, node2, parent);
@@ -11166,9 +11126,7 @@ function createState(tree, options) {
     if (state.options.passThrough && state.options.passThrough.includes(type)) {
       if ("children" in node2) {
         const { children, ...shallow } = node2;
-        const result = esm_default(shallow);
-        result.children = state.all(node2);
-        return result;
+        return { ...esm_default(shallow), children: state.all(node2) };
       }
       return esm_default(node2);
     }
@@ -11179,11 +11137,11 @@ function createState(tree, options) {
     const values = [];
     if ("children" in parent) {
       const nodes = parent.children;
-      let index2 = -1;
-      while (++index2 < nodes.length) {
-        const result = state.one(nodes[index2], parent);
+      let index3 = -1;
+      while (++index3 < nodes.length) {
+        const result = state.one(nodes[index3], parent);
         if (result) {
-          if (index2 && nodes[index2 - 1].type === "break") {
+          if (index3 && nodes[index3 - 1].type === "break") {
             if (!Array.isArray(result) && result.type === "text") {
               result.value = trimMarkdownSpaceStart(result.value);
             }
@@ -11211,9 +11169,7 @@ function patch(from, to) {
 function applyData(from, to) {
   let result = to;
   if (from && from.data) {
-    const hName = from.data.hName;
-    const hChildren = from.data.hChildren;
-    const hProperties = from.data.hProperties;
+    const { hChildren, hName, hProperties } = from.data;
     if (typeof hName === "string") {
       if (result.type === "element") {
         result.tagName = hName;
@@ -11244,13 +11200,13 @@ function defaultUnknownHandler(state, node2) {
 }
 function wrap2(nodes, loose) {
   const result = [];
-  let index2 = -1;
+  let index3 = -1;
   if (loose) {
     result.push({ type: "text", value: "\n" });
   }
-  while (++index2 < nodes.length) {
-    if (index2) result.push({ type: "text", value: "\n" });
-    result.push(nodes[index2]);
+  while (++index3 < nodes.length) {
+    if (index3) result.push({ type: "text", value: "\n" });
+    result.push(nodes[index3]);
   }
   if (loose && nodes.length > 0) {
     result.push({ type: "text", value: "\n" });
@@ -11258,16 +11214,16 @@ function wrap2(nodes, loose) {
   return result;
 }
 function trimMarkdownSpaceStart(value) {
-  let index2 = 0;
-  let code4 = value.charCodeAt(index2);
+  let index3 = 0;
+  let code4 = value.charCodeAt(index3);
   while (code4 === 9 || code4 === 32) {
-    index2++;
-    code4 = value.charCodeAt(index2);
+    index3++;
+    code4 = value.charCodeAt(index3);
   }
-  return value.slice(index2);
+  return value.slice(index3);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-hast/lib/index.js
+// node_modules/mdast-util-to-hast/lib/index.js
 function toHast(tree, options) {
   const state = createState(tree, options);
   const node2 = state.one(tree, void 0);
@@ -11280,7 +11236,7 @@ function toHast(tree, options) {
   return result;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/remark-rehype/lib/index.js
+// node_modules/remark-rehype/lib/index.js
 function remarkRehype(destination, options) {
   if (destination && "run" in destination) {
     return async function(tree, file) {
@@ -11299,17 +11255,17 @@ function remarkRehype(destination, options) {
   };
 }
 
-// ../latest-dsh-compat-20261111/node_modules/bail/index.js
+// node_modules/bail/index.js
 function bail(error) {
   if (error) {
     throw error;
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/unified/lib/index.js
+// node_modules/unified/lib/index.js
 var import_extend = __toESM(require_extend(), 1);
 
-// ../latest-dsh-compat-20261111/node_modules/is-plain-obj/index.js
+// node_modules/is-plain-obj/index.js
 function isPlainObject(value) {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -11318,7 +11274,7 @@ function isPlainObject(value) {
   return (prototype === null || prototype === Object.prototype || Object.getPrototypeOf(prototype) === null) && !(Symbol.toStringTag in value) && !(Symbol.iterator in value);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/trough/lib/index.js
+// node_modules/trough/lib/index.js
 function trough() {
   const fns = [];
   const pipeline = { run, use };
@@ -11332,14 +11288,14 @@ function trough() {
     next(null, ...values);
     function next(error, ...output) {
       const fn = fns[++middlewareIndex];
-      let index2 = -1;
+      let index3 = -1;
       if (error) {
         callback(error);
         return;
       }
-      while (++index2 < values.length) {
-        if (output[index2] === null || output[index2] === void 0) {
-          output[index2] = values[index2];
+      while (++index3 < values.length) {
+        if (output[index3] === null || output[index3] === void 0) {
+          output[index3] = values[index3];
         }
       }
       values = output;
@@ -11402,7 +11358,7 @@ function wrap3(middleware, callback) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/vfile/lib/minpath.browser.js
+// node_modules/vfile/lib/minpath.browser.js
 var minpath = { basename, dirname, extname, join, sep: "/" };
 function basename(path2, extname2) {
   if (extname2 !== void 0 && typeof extname2 !== "string") {
@@ -11411,18 +11367,18 @@ function basename(path2, extname2) {
   assertPath(path2);
   let start2 = 0;
   let end = -1;
-  let index2 = path2.length;
+  let index3 = path2.length;
   let seenNonSlash;
   if (extname2 === void 0 || extname2.length === 0 || extname2.length > path2.length) {
-    while (index2--) {
-      if (path2.codePointAt(index2) === 47) {
+    while (index3--) {
+      if (path2.codePointAt(index3) === 47) {
         if (seenNonSlash) {
-          start2 = index2 + 1;
+          start2 = index3 + 1;
           break;
         }
       } else if (end < 0) {
         seenNonSlash = true;
-        end = index2 + 1;
+        end = index3 + 1;
       }
     }
     return end < 0 ? "" : path2.slice(start2, end);
@@ -11432,21 +11388,21 @@ function basename(path2, extname2) {
   }
   let firstNonSlashEnd = -1;
   let extnameIndex = extname2.length - 1;
-  while (index2--) {
-    if (path2.codePointAt(index2) === 47) {
+  while (index3--) {
+    if (path2.codePointAt(index3) === 47) {
       if (seenNonSlash) {
-        start2 = index2 + 1;
+        start2 = index3 + 1;
         break;
       }
     } else {
       if (firstNonSlashEnd < 0) {
         seenNonSlash = true;
-        firstNonSlashEnd = index2 + 1;
+        firstNonSlashEnd = index3 + 1;
       }
       if (extnameIndex > -1) {
-        if (path2.codePointAt(index2) === extname2.codePointAt(extnameIndex--)) {
+        if (path2.codePointAt(index3) === extname2.codePointAt(extnameIndex--)) {
           if (extnameIndex < 0) {
-            end = index2;
+            end = index3;
           }
         } else {
           extnameIndex = -1;
@@ -11468,12 +11424,12 @@ function dirname(path2) {
     return ".";
   }
   let end = -1;
-  let index2 = path2.length;
+  let index3 = path2.length;
   let unmatchedSlash;
-  while (--index2) {
-    if (path2.codePointAt(index2) === 47) {
+  while (--index3) {
+    if (path2.codePointAt(index3) === 47) {
       if (unmatchedSlash) {
-        end = index2;
+        end = index3;
         break;
       }
     } else if (!unmatchedSlash) {
@@ -11484,28 +11440,28 @@ function dirname(path2) {
 }
 function extname(path2) {
   assertPath(path2);
-  let index2 = path2.length;
+  let index3 = path2.length;
   let end = -1;
   let startPart = 0;
   let startDot = -1;
   let preDotState = 0;
   let unmatchedSlash;
-  while (index2--) {
-    const code4 = path2.codePointAt(index2);
+  while (index3--) {
+    const code4 = path2.codePointAt(index3);
     if (code4 === 47) {
       if (unmatchedSlash) {
-        startPart = index2 + 1;
+        startPart = index3 + 1;
         break;
       }
       continue;
     }
     if (end < 0) {
       unmatchedSlash = true;
-      end = index2 + 1;
+      end = index3 + 1;
     }
     if (code4 === 46) {
       if (startDot < 0) {
-        startDot = index2;
+        startDot = index3;
       } else if (preDotState !== 1) {
         preDotState = 1;
       }
@@ -11521,12 +11477,12 @@ function extname(path2) {
   return path2.slice(startDot, end);
 }
 function join(...segments) {
-  let index2 = -1;
+  let index3 = -1;
   let joined;
-  while (++index2 < segments.length) {
-    assertPath(segments[index2]);
-    if (segments[index2]) {
-      joined = joined === void 0 ? segments[index2] : joined + "/" + segments[index2];
+  while (++index3 < segments.length) {
+    assertPath(segments[index3]);
+    if (segments[index3]) {
+      joined = joined === void 0 ? segments[index3] : joined + "/" + segments[index3];
     }
   }
   return joined === void 0 ? "." : normalize2(joined);
@@ -11548,20 +11504,20 @@ function normalizeString(path2, allowAboveRoot) {
   let lastSegmentLength = 0;
   let lastSlash = -1;
   let dots = 0;
-  let index2 = -1;
+  let index3 = -1;
   let code4;
   let lastSlashIndex;
-  while (++index2 <= path2.length) {
-    if (index2 < path2.length) {
-      code4 = path2.codePointAt(index2);
+  while (++index3 <= path2.length) {
+    if (index3 < path2.length) {
+      code4 = path2.codePointAt(index3);
     } else if (code4 === 47) {
       break;
     } else {
       code4 = 47;
     }
     if (code4 === 47) {
-      if (lastSlash === index2 - 1 || dots === 1) {
-      } else if (lastSlash !== index2 - 1 && dots === 2) {
+      if (lastSlash === index3 - 1 || dots === 1) {
+      } else if (lastSlash !== index3 - 1 && dots === 2) {
         if (result.length < 2 || lastSegmentLength !== 2 || result.codePointAt(result.length - 1) !== 46 || result.codePointAt(result.length - 2) !== 46) {
           if (result.length > 2) {
             lastSlashIndex = result.lastIndexOf("/");
@@ -11573,14 +11529,14 @@ function normalizeString(path2, allowAboveRoot) {
                 result = result.slice(0, lastSlashIndex);
                 lastSegmentLength = result.length - 1 - result.lastIndexOf("/");
               }
-              lastSlash = index2;
+              lastSlash = index3;
               dots = 0;
               continue;
             }
           } else if (result.length > 0) {
             result = "";
             lastSegmentLength = 0;
-            lastSlash = index2;
+            lastSlash = index3;
             dots = 0;
             continue;
           }
@@ -11591,13 +11547,13 @@ function normalizeString(path2, allowAboveRoot) {
         }
       } else {
         if (result.length > 0) {
-          result += "/" + path2.slice(lastSlash + 1, index2);
+          result += "/" + path2.slice(lastSlash + 1, index3);
         } else {
-          result = path2.slice(lastSlash + 1, index2);
+          result = path2.slice(lastSlash + 1, index3);
         }
-        lastSegmentLength = index2 - lastSlash - 1;
+        lastSegmentLength = index3 - lastSlash - 1;
       }
-      lastSlash = index2;
+      lastSlash = index3;
       dots = 0;
     } else if (code4 === 46 && dots > -1) {
       dots++;
@@ -11615,13 +11571,13 @@ function assertPath(path2) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/vfile/lib/minproc.browser.js
+// node_modules/vfile/lib/minproc.browser.js
 var minproc = { cwd };
 function cwd() {
   return "/";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/vfile/lib/minurl.shared.js
+// node_modules/vfile/lib/minurl.shared.js
 function isUrl(fileUrlOrPath) {
   return Boolean(
     fileUrlOrPath !== null && typeof fileUrlOrPath === "object" && "href" in fileUrlOrPath && fileUrlOrPath.href && "protocol" in fileUrlOrPath && fileUrlOrPath.protocol && // @ts-expect-error: indexing is fine.
@@ -11629,7 +11585,7 @@ function isUrl(fileUrlOrPath) {
   );
 }
 
-// ../latest-dsh-compat-20261111/node_modules/vfile/lib/minurl.browser.js
+// node_modules/vfile/lib/minurl.browser.js
 function urlToPath(path2) {
   if (typeof path2 === "string") {
     path2 = new URL(path2);
@@ -11656,10 +11612,10 @@ function getPathFromURLPosix(url) {
     throw error;
   }
   const pathname = url.pathname;
-  let index2 = -1;
-  while (++index2 < pathname.length) {
-    if (pathname.codePointAt(index2) === 37 && pathname.codePointAt(index2 + 1) === 50) {
-      const third = pathname.codePointAt(index2 + 2);
+  let index3 = -1;
+  while (++index3 < pathname.length) {
+    if (pathname.codePointAt(index3) === 37 && pathname.codePointAt(index3 + 1) === 50) {
+      const third = pathname.codePointAt(index3 + 2);
       if (third === 70 || third === 102) {
         const error = new TypeError(
           "File URL path must not include encoded / characters"
@@ -11672,7 +11628,7 @@ function getPathFromURLPosix(url) {
   return decodeURIComponent(pathname);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/vfile/lib/index.js
+// node_modules/vfile/lib/index.js
 var order = (
   /** @type {const} */
   [
@@ -11726,9 +11682,9 @@ var VFile = class {
     this.map;
     this.result;
     this.stored;
-    let index2 = -1;
-    while (++index2 < order.length) {
-      const field2 = order[index2];
+    let index3 = -1;
+    while (++index3 < order.length) {
+      const field2 = order[index3];
       if (field2 in options && options[field2] !== void 0 && options[field2] !== null) {
         this[field2] = field2 === "history" ? [...options[field2]] : options[field2];
       }
@@ -12128,7 +12084,7 @@ function isUint8Array(value) {
   );
 }
 
-// ../latest-dsh-compat-20261111/node_modules/unified/lib/callable-instance.js
+// node_modules/unified/lib/callable-instance.js
 var CallableInstance = (
   /**
    * @type {new <Parameters extends Array<unknown>, Result>(property: string | symbol) => (...parameters: Parameters) => Result}
@@ -12157,7 +12113,7 @@ var CallableInstance = (
   })
 );
 
-// ../latest-dsh-compat-20261111/node_modules/unified/lib/index.js
+// node_modules/unified/lib/index.js
 var own4 = {}.hasOwnProperty;
 var Processor = class _Processor extends CallableInstance {
   /**
@@ -12191,9 +12147,9 @@ var Processor = class _Processor extends CallableInstance {
       /** @type {Processor<ParseTree, HeadTree, TailTree, CompileTree, CompileResult>} */
       new _Processor()
     );
-    let index2 = -1;
-    while (++index2 < this.attachers.length) {
-      const attacher = this.attachers[index2];
+    let index3 = -1;
+    while (++index3 < this.attachers.length) {
+      const attacher = this.attachers[index3];
       destination.use(...attacher);
     }
     destination.data((0, import_extend.default)(true, {}, this.namespace));
@@ -12713,11 +12669,11 @@ var Processor = class _Processor extends CallableInstance {
       }
     }
     function addList(plugins) {
-      let index2 = -1;
+      let index3 = -1;
       if (plugins === null || plugins === void 0) {
       } else if (Array.isArray(plugins)) {
-        while (++index2 < plugins.length) {
-          const thing = plugins[index2];
+        while (++index3 < plugins.length) {
+          const thing = plugins[index3];
           add(thing);
         }
       } else {
@@ -12725,11 +12681,11 @@ var Processor = class _Processor extends CallableInstance {
       }
     }
     function addPlugin(plugin, parameters2) {
-      let index2 = -1;
+      let index3 = -1;
       let entryIndex = -1;
-      while (++index2 < attachers.length) {
-        if (attachers[index2][0] === plugin) {
-          entryIndex = index2;
+      while (++index3 < attachers.length) {
+        if (attachers[index3][0] === plugin) {
+          entryIndex = index3;
           break;
         }
       }
@@ -12793,7 +12749,7 @@ function isUint8Array2(value) {
   );
 }
 
-// ../latest-dsh-compat-20261111/node_modules/react-markdown/lib/index.js
+// node_modules/react-markdown/lib/index.js
 var changelog = "https://github.com/remarkjs/react-markdown/blob/main/changelog.md";
 var emptyPlugins = [];
 var emptyRemarkRehypeOptions = { allowDangerousHtml: true };
@@ -12886,14 +12842,14 @@ function post(tree, options) {
     passKeys: true,
     passNode: true
   });
-  function transform(node2, index2, parent) {
-    if (node2.type === "raw" && parent && typeof index2 === "number") {
+  function transform(node2, index3, parent) {
+    if (node2.type === "raw" && parent && typeof index3 === "number") {
       if (skipHtml) {
-        parent.children.splice(index2, 1);
+        parent.children.splice(index3, 1);
       } else {
-        parent.children[index2] = { type: "text", value: node2.value };
+        parent.children[index3] = { type: "text", value: node2.value };
       }
-      return index2;
+      return index3;
     }
     if (node2.type === "element") {
       let key;
@@ -12909,16 +12865,16 @@ function post(tree, options) {
     }
     if (node2.type === "element") {
       let remove = allowedElements ? !allowedElements.includes(node2.tagName) : disallowedElements ? disallowedElements.includes(node2.tagName) : false;
-      if (!remove && allowElement && typeof index2 === "number") {
-        remove = !allowElement(node2, index2, parent);
+      if (!remove && allowElement && typeof index3 === "number") {
+        remove = !allowElement(node2, index3, parent);
       }
-      if (remove && parent && typeof index2 === "number") {
+      if (remove && parent && typeof index3 === "number") {
         if (unwrapDisallowed && node2.children) {
-          parent.children.splice(index2, 1, ...node2.children);
+          parent.children.splice(index3, 1, ...node2.children);
         } else {
-          parent.children.splice(index2, 1);
+          parent.children.splice(index3, 1);
         }
-        return index2;
+        return index3;
       }
     }
   }
@@ -12939,22 +12895,22 @@ function defaultUrlTransform(value) {
   return "";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/ccount/index.js
+// node_modules/ccount/index.js
 function ccount(value, character) {
   const source = String(value);
   if (typeof character !== "string") {
     throw new TypeError("Expected character");
   }
   let count = 0;
-  let index2 = source.indexOf(character);
-  while (index2 !== -1) {
+  let index3 = source.indexOf(character);
+  while (index3 !== -1) {
     count++;
-    index2 = source.indexOf(character, index2 + character.length);
+    index3 = source.indexOf(character, index3 + character.length);
   }
   return count;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/escape-string-regexp/index.js
+// node_modules/escape-string-regexp/index.js
 function escapeStringRegexp(string3) {
   if (typeof string3 !== "string") {
     throw new TypeError("Expected a string");
@@ -12962,7 +12918,7 @@ function escapeStringRegexp(string3) {
   return string3.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&").replace(/-/g, "\\x2d");
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-find-and-replace/lib/index.js
+// node_modules/mdast-util-find-and-replace/lib/index.js
 function findAndReplace(tree, list4, options) {
   const settings = options || {};
   const ignored = convert(settings.ignore || []);
@@ -12971,13 +12927,13 @@ function findAndReplace(tree, list4, options) {
   while (++pairIndex < pairs.length) {
     visitParents(tree, visitor);
   }
-  function visitor(node2, parents, index2) {
-    if (node2.type === "text" && typeof index2 === "number") {
-      return handler(node2, parents, index2);
+  function visitor(node2, parents, index3) {
+    if (node2.type === "text" && typeof index3 === "number") {
+      return handler(node2, parents, index3);
     }
-    if (ignored(node2, index2, parents[parents.length - 1])) return SKIP;
+    if (ignored(node2, index3, parents[parents.length - 1])) return SKIP;
   }
-  function handler(node2, parents, index2) {
+  function handler(node2, parents, index3) {
     const parent = parents[parents.length - 1];
     const find2 = pairs[pairIndex][0];
     const replace2 = pairs[pairIndex][1];
@@ -12997,9 +12953,7 @@ function findAndReplace(tree, list4, options) {
       if (typeof value === "string") {
         value = value.length > 0 ? { type: "text", value } : void 0;
       }
-      if (value === false) {
-        find2.lastIndex = position3 + 1;
-      } else {
+      if (value !== false) {
         if (start2 !== position3) {
           add({ type: "text", value: node2.value.slice(start2, position3) });
         }
@@ -13011,6 +12965,10 @@ function findAndReplace(tree, list4, options) {
         start2 = position3 + match[0].length;
         change = true;
       }
+      if (value === false || match[0].length === 0) {
+        const code4 = node2.value.codePointAt(position3) || 0;
+        find2.lastIndex = position3 + (/[uv]/.test(find2.flags) && code4 > 65535 ? 2 : 1);
+      }
       if (!find2.global) {
         break;
       }
@@ -13020,11 +12978,11 @@ function findAndReplace(tree, list4, options) {
       if (start2 < node2.value.length) {
         add({ type: "text", value: node2.value.slice(start2) });
       }
-      parent.children.splice(index2, 1, ...nodes);
+      parent.children.splice(index3, 1, ...nodes);
     } else {
       nodes = [node2];
     }
-    return index2 + nodes.length;
+    return index3 + nodes.length;
     function add(child) {
       const previous3 = nodes[nodes.length - 1];
       if (previous3 && previous3.type === "text" && child.type === "text") {
@@ -13047,9 +13005,9 @@ function toPairs(tupleOrList) {
     /** @type {FindAndReplaceTuple} */
     tupleOrList
   ];
-  let index2 = -1;
-  while (++index2 < list4.length) {
-    const tuple = list4[index2];
+  let index3 = -1;
+  while (++index3 < list4.length) {
+    const tuple = list4[index3];
     result.push([toExpression(tuple[0]), toFunction(tuple[1])]);
   }
   return result;
@@ -13063,7 +13021,7 @@ function toFunction(replace2) {
   };
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-gfm-autolink-literal/lib/index.js
+// node_modules/mdast-util-gfm-autolink-literal/lib/index.js
 var inConstruct = "phrasing";
 var notInConstruct = ["autolink", "link", "image", "label"];
 function gfmAutolinkLiteralFromMarkdown() {
@@ -13095,14 +13053,13 @@ function gfmAutolinkLiteralToMarkdown() {
       },
       {
         character: ".",
-        before: "[Ww]",
-        after: "[\\-.\\w]",
+        before: "[Ww]{3}",
         inConstruct,
         notInConstruct
       },
       {
         character: ":",
-        before: "[ps]",
+        before: "[PSps]",
         after: "\\/",
         inConstruct,
         notInConstruct
@@ -13111,7 +13068,10 @@ function gfmAutolinkLiteralToMarkdown() {
   };
 }
 function enterLiteralAutolink(token) {
-  this.enter({ type: "link", title: null, url: "", children: [] }, token);
+  this.enter(
+    { type: "link", title: null, url: "", children: [], position: void 0 },
+    token
+  );
 }
 function enterLiteralAutolinkValue(token) {
   this.config.enter.autolinkProtocol.call(this, token);
@@ -13135,67 +13095,109 @@ function transformGfmAutolinkLiterals(tree) {
   findAndReplace(
     tree,
     [
-      [/(https?:\/\/|www(?=\.))([-.\w]+)([^ \t\r\n]*)/gi, findUrl],
-      [/(?<=^|\s|\p{P}|\p{S})([-.\w+]+)@([-\w]+(?:\.[-\w]+)+)/gu, findEmail]
+      [
+        /(?<![\da-z])(https?:\/\/|www(?=\.))([\w-]*\.[\w\-.]*)([^\t\n\r ]*)/gi,
+        findUrl
+      ],
+      [
+        /(?<![\w+\-.@])xmpp:([\w+\-.]+)@([\w-]+(?:\.[\w-]+)+)(\/(?:[\w\-/]|\.(?=[\dA-Za-z]))*)?/g,
+        findXmpp
+      ],
+      [/(?<![\w+\-.@])mailto:([\w+\-.]+)@([\w-]+(?:\.[\w-]+)+)/g, findMailto],
+      [
+        /(?<![\w+\-.]|(?:^|[^\d@A-Za-z])(?:mailto|xmpp):)([\w+\-.]+)@([\w-]+(?:\.[\w-]+)+)/g,
+        findEmail
+      ]
     ],
     { ignore: ["link", "linkReference"] }
   );
 }
 function findUrl(_, protocol, domain2, path2, match) {
-  let prefix = "";
   if (!previous2(match)) {
     return false;
   }
+  let prefix = "";
   if (/^w/i.test(protocol)) {
     domain2 = protocol + domain2;
     protocol = "";
     prefix = "http://";
   }
-  if (!isCorrectDomain(domain2)) {
+  if (unicodePunctuation(domain2.charCodeAt(0)) || !isCorrectDomain(domain2)) {
     return false;
   }
   const parts = splitUrl(domain2 + path2);
-  if (!parts[0]) return false;
   const result = {
     type: "link",
     title: null,
     url: prefix + protocol + parts[0],
-    children: [{ type: "text", value: protocol + parts[0] }]
+    children: [{ type: "text", value: protocol + parts[0], position: void 0 }],
+    position: void 0
   };
   if (parts[1]) {
-    return [result, { type: "text", value: parts[1] }];
+    return [result, { type: "text", value: parts[1], position: void 0 }];
   }
   return result;
 }
-function findEmail(_, atext, label, match) {
-  if (
-    // Not an expected previous character.
-    !previous2(match, true) || // Label ends in not allowed character.
-    /[-\d_]$/.test(label)
-  ) {
+function findEmail(_, atext, label) {
+  if (/[\d\-_]$/.test(label)) {
     return false;
   }
   return {
     type: "link",
     title: null,
     url: "mailto:" + atext + "@" + label,
-    children: [{ type: "text", value: atext + "@" + label }]
+    children: [{ type: "text", value: atext + "@" + label, position: void 0 }],
+    position: void 0
+  };
+}
+function findMailto(_, atext, label) {
+  if (/[\d\-_]$/.test(label)) {
+    return false;
+  }
+  const value = "mailto:" + atext + "@" + label;
+  return {
+    type: "link",
+    title: null,
+    url: value,
+    children: [{ type: "text", value, position: void 0 }],
+    position: void 0
+  };
+}
+function findXmpp(matchValue, atext, label, resource, match) {
+  if (/[\d\-_]$/.test(label) || resource && (!/[A-Za-z]$/.test(resource) || match.input.charAt(match.index + matchValue.length) === "@")) {
+    return false;
+  }
+  const value = "xmpp:" + atext + "@" + label + (resource || "");
+  return {
+    type: "link",
+    title: null,
+    url: value,
+    children: [{ type: "text", value, position: void 0 }],
+    position: void 0
   };
 }
 function isCorrectDomain(domain2) {
   const parts = domain2.split(".");
-  if (parts.length < 2 || parts[parts.length - 1] && (/_/.test(parts[parts.length - 1]) || !/[a-zA-Z\d]/.test(parts[parts.length - 1])) || parts[parts.length - 2] && (/_/.test(parts[parts.length - 2]) || !/[a-zA-Z\d]/.test(parts[parts.length - 2]))) {
+  if (parts.length < 2 || parts[parts.length - 1] && (/_/.test(parts[parts.length - 1]) || !/[\dA-Za-z]/.test(parts[parts.length - 1])) || parts[parts.length - 2] && (/_/.test(parts[parts.length - 2]) || !/[\dA-Za-z]/.test(parts[parts.length - 2]))) {
     return false;
   }
   return true;
 }
 function splitUrl(url) {
-  const trailExec = /[!"&'),.:;<>?\]}]+$/.exec(url);
-  if (!trailExec) {
+  let index3 = url.length;
+  while (index3 > 0) {
+    const code4 = url.charCodeAt(index3 - 1);
+    if (code4 === 33 || code4 === 34 || code4 === 38 || code4 === 39 || code4 === 41 || code4 === 44 || code4 === 46 || code4 === 58 || code4 === 59 || code4 === 60 || code4 === 62 || code4 === 63 || code4 === 93 || code4 === 125) {
+      index3--;
+    } else {
+      break;
+    }
+  }
+  if (index3 === url.length) {
     return [url, void 0];
   }
-  url = url.slice(0, trailExec.index);
-  let trail2 = trailExec[0];
+  let trail2 = url.slice(index3);
+  url = url.slice(0, index3);
   let closingParenIndex = trail2.indexOf(")");
   const openingParens = ccount(url, "(");
   let closingParens = ccount(url, ")");
@@ -13207,13 +13209,12 @@ function splitUrl(url) {
   }
   return [url, trail2];
 }
-function previous2(match, email) {
+function previous2(match) {
   const code4 = match.input.charCodeAt(match.index - 1);
-  return (match.index === 0 || unicodeWhitespace(code4) || unicodePunctuation(code4)) && // If it’s an email, the previous character should not be a slash.
-  (!email || code4 !== 47);
+  return match.index === 0 || unicodeWhitespace(code4) || unicodePunctuation(code4);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-gfm-footnote/lib/index.js
+// node_modules/mdast-util-gfm-footnote/lib/index.js
 footnoteReference2.peek = footnoteReferencePeek;
 function enterFootnoteCallString() {
   this.buffer();
@@ -13319,14 +13320,14 @@ function gfmFootnoteToMarkdown(options) {
     return value;
   }
 }
-function mapExceptFirst(line, index2, blank) {
-  return index2 === 0 ? line : mapAll(line, index2, blank);
+function mapExceptFirst(line, index3, blank) {
+  return index3 === 0 ? line : mapAll(line, index3, blank);
 }
-function mapAll(line, index2, blank) {
+function mapAll(line, index3, blank) {
   return (blank ? "" : "    ") + line;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-gfm-strikethrough/lib/index.js
+// node_modules/mdast-util-gfm-strikethrough/lib/index.js
 var constructsWithoutStrikethrough = [
   "autolink",
   "destinationLiteral",
@@ -13383,7 +13384,7 @@ function peekDelete() {
   return "~";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/markdown-table/index.js
+// node_modules/markdown-table/index.js
 function defaultStringLength(value) {
   return value.length;
 }
@@ -13465,9 +13466,10 @@ function markdownTable(table2, options) {
   while (++rowIndex < cellMatrix.length) {
     const row2 = cellMatrix[rowIndex];
     const sizes2 = sizeMatrix[rowIndex];
+    const cellsInRow = settings.fillRows === false ? Math.max(1, cellMatrix[rowIndex === 1 ? 0 : rowIndex].length) : mostCellsPerRow;
     columnIndex = -1;
     const line = [];
-    while (++columnIndex < mostCellsPerRow) {
+    while (++columnIndex < cellsInRow) {
       const cell = row2[columnIndex] || "";
       let before = "";
       let after = "";
@@ -13477,11 +13479,12 @@ function markdownTable(table2, options) {
         if (code4 === 114) {
           before = " ".repeat(size);
         } else if (code4 === 99) {
+          const half = size / 2;
           if (size % 2) {
-            before = " ".repeat(size / 2 + 0.5);
-            after = " ".repeat(size / 2 - 0.5);
+            before = " ".repeat(half + 0.5);
+            after = " ".repeat(half - 0.5);
           } else {
-            before = " ".repeat(size / 2);
+            before = " ".repeat(half);
             after = before;
           }
         } else {
@@ -13506,7 +13509,7 @@ function markdownTable(table2, options) {
       if (settings.padding !== false) {
         line.push(" ");
       }
-      if (settings.delimiterEnd !== false || columnIndex !== mostCellsPerRow - 1) {
+      if (settings.delimiterEnd !== false || columnIndex !== cellsInRow - 1) {
         line.push("|");
       }
     }
@@ -13524,7 +13527,7 @@ function toAlignment(value) {
   return code4 === 67 || code4 === 99 ? 99 : code4 === 76 || code4 === 108 ? 108 : code4 === 82 || code4 === 114 ? 114 : 0;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-phrasing/lib/index.js
+// node_modules/mdast-util-phrasing/lib/index.js
 var phrasing = (
   /** @type {(node?: unknown) => node is Exclude<PhrasingContent, Html>} */
   convert([
@@ -13552,7 +13555,7 @@ var phrasing = (
   ])
 );
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/blockquote.js
+// node_modules/mdast-util-to-markdown/lib/handle/blockquote.js
 function blockquote2(node2, _, state, info) {
   const exit3 = state.enter("blockquote");
   const tracker = state.createTracker(info);
@@ -13569,7 +13572,7 @@ function map(line, _, blank) {
   return ">" + (blank ? "" : " ") + line;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/pattern-in-scope.js
+// node_modules/mdast-util-to-markdown/lib/util/pattern-in-scope.js
 function patternInScope(stack, pattern) {
   return listInScope(stack, pattern.inConstruct, true) && !listInScope(stack, pattern.notInConstruct, false);
 }
@@ -13580,20 +13583,20 @@ function listInScope(stack, list4, none) {
   if (!list4 || list4.length === 0) {
     return none;
   }
-  let index2 = -1;
-  while (++index2 < list4.length) {
-    if (stack.includes(list4[index2])) {
+  let index3 = -1;
+  while (++index3 < list4.length) {
+    if (stack.includes(list4[index3])) {
       return true;
     }
   }
   return false;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/break.js
+// node_modules/mdast-util-to-markdown/lib/handle/break.js
 function hardBreak2(_, _1, state, info) {
-  let index2 = -1;
-  while (++index2 < state.unsafe.length) {
-    const pattern = state.unsafe[index2];
+  let index3 = -1;
+  while (++index3 < state.unsafe.length) {
+    const pattern = state.unsafe[index3];
     if (pattern.character === "\n" && !pattern.before && !pattern.after && patternInScope(state.stack, pattern)) {
       return /[\t ]/.test(info.before) ? "" : " ";
     }
@@ -13601,31 +13604,31 @@ function hardBreak2(_, _1, state, info) {
   return "\\\n";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/longest-streak/index.js
+// node_modules/longest-streak/index.js
 function longestStreak(value, substring) {
   const source = String(value);
-  let index2 = source.indexOf(substring);
-  let expected = index2;
+  let index3 = source.indexOf(substring);
+  let expected = index3;
   let count = 0;
   let max = 0;
   if (typeof substring !== "string") {
     throw new TypeError("Expected substring");
   }
-  while (index2 !== -1) {
-    if (index2 === expected) {
+  while (index3 !== -1) {
+    if (index3 === expected) {
       if (++count > max) {
         max = count;
       }
     } else {
       count = 1;
     }
-    expected = index2 + substring.length;
-    index2 = source.indexOf(substring, expected);
+    expected = index3 + substring.length;
+    index3 = source.indexOf(substring, expected);
   }
   return max;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/format-code-as-indented.js
+// node_modules/mdast-util-to-markdown/lib/util/format-code-as-indented.js
 function formatCodeAsIndented(node2, state) {
   return Boolean(
     state.options.fences === false && node2.value && // If there’s no info…
@@ -13635,7 +13638,7 @@ function formatCodeAsIndented(node2, state) {
   );
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-fence.js
+// node_modules/mdast-util-to-markdown/lib/util/check-fence.js
 function checkFence(state) {
   const marker = state.options.fence || "`";
   if (marker !== "`" && marker !== "~") {
@@ -13646,7 +13649,7 @@ function checkFence(state) {
   return marker;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/code.js
+// node_modules/mdast-util-to-markdown/lib/handle/code.js
 function code2(node2, _, state, info) {
   const marker = checkFence(state);
   const raw = node2.value || "";
@@ -13698,7 +13701,7 @@ function map2(line, _, blank) {
   return (blank ? "" : "    ") + line;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-quote.js
+// node_modules/mdast-util-to-markdown/lib/util/check-quote.js
 function checkQuote(state) {
   const marker = state.options.quote || '"';
   if (marker !== '"' && marker !== "'") {
@@ -13709,7 +13712,7 @@ function checkQuote(state) {
   return marker;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/definition.js
+// node_modules/mdast-util-to-markdown/lib/handle/definition.js
 function definition2(node2, _, state, info) {
   const quote = checkQuote(state);
   const suffix = quote === '"' ? "Quote" : "Apostrophe";
@@ -13728,8 +13731,8 @@ function definition2(node2, _, state, info) {
   subexit();
   if (
     // If there’s no url, or…
-    !node2.url || // If there are control characters or whitespace.
-    /[\0- \u007F]/.test(node2.url)
+    !node2.url || // If there are control characters, whitespace, or a leading `<`.
+    /^<|[\0- \u007F]/.test(node2.url)
   ) {
     subexit = state.enter("destinationLiteral");
     value += tracker.move("<");
@@ -13765,7 +13768,7 @@ function definition2(node2, _, state, info) {
   return value;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-emphasis.js
+// node_modules/mdast-util-to-markdown/lib/util/check-emphasis.js
 function checkEmphasis(state) {
   const marker = state.options.emphasis || "*";
   if (marker !== "*" && marker !== "_") {
@@ -13776,7 +13779,7 @@ function checkEmphasis(state) {
   return marker;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/character.js
+// node_modules/mdast-util-to-markdown/lib/util/character.js
 function firstCharacter(value) {
   const code4 = value.codePointAt(0);
   return code4 === void 0 ? "" : String.fromCodePoint(code4);
@@ -13786,12 +13789,12 @@ function lastCharacter(value) {
   return code4 !== void 0 && code4 > 65535 ? value.slice(-2) : value.slice(-1);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/encode-character-reference.js
+// node_modules/mdast-util-to-markdown/lib/util/encode-character-reference.js
 function encodeCharacterReference(code4) {
   return "&#x" + code4.toString(16).toUpperCase() + ";";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/encode-info.js
+// node_modules/mdast-util-to-markdown/lib/util/encode-info.js
 function encodeInfo(outside, inside, marker) {
   const outsideKind = classifyCharacter(outside);
   const insideKind = classifyCharacter(inside);
@@ -13833,7 +13836,7 @@ function encodeInfo(outside, inside, marker) {
   );
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/html-kind.js
+// node_modules/mdast-util-to-markdown/lib/util/html-kind.js
 function htmlKind(value) {
   if (value.charCodeAt(0) !== 60) return;
   const next = value.charCodeAt(1);
@@ -13860,7 +13863,7 @@ function htmlKind(value) {
   return htmlBlockNames.includes(name3) ? 6 : 7;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/container-phrasing.js
+// node_modules/mdast-util-to-markdown/lib/util/container-phrasing.js
 var builtins = /* @__PURE__ */ new Map([
   ["*", false],
   ["_", true]
@@ -13888,19 +13891,19 @@ function check(tokens, before, after) {
   const runs = [];
   const wrong = /* @__PURE__ */ new Map();
   const runOf = /* @__PURE__ */ new Map();
-  let index2 = 0;
-  while (index2 < tokens.length) {
-    if (!tokens[index2].attention) {
-      index2++;
+  let index3 = 0;
+  while (index3 < tokens.length) {
+    if (!tokens[index3].attention) {
+      index3++;
       continue;
     }
-    const marker = tokens[index2].value.charAt(0);
+    const marker = tokens[index3].value.charAt(0);
     const strict = builtins.get(marker);
-    let end = index2 + 1;
+    let end = index3 + 1;
     while (end < tokens.length && tokens[end].attention && tokens[end].value.charAt(0) === marker) {
       end++;
     }
-    const head = index2 ? tokens[index2 - 1].value : before;
+    const head = index3 ? tokens[index3 - 1].value : before;
     const previous3 = classifyCharacter(head.charCodeAt(head.length - 1));
     const next = classifyCharacter(
       (end < tokens.length ? tokens[end].value : after).charCodeAt(0)
@@ -13908,7 +13911,7 @@ function check(tokens, before, after) {
     const open = !next || next === 2 && Boolean(previous3);
     const close = !previous3 || previous3 === 2 && Boolean(next);
     const run = {
-      tokens: tokens.slice(index2, end),
+      tokens: tokens.slice(index3, end),
       markers: [],
       start: 0,
       end: 0,
@@ -13926,13 +13929,13 @@ function check(tokens, before, after) {
     }
     run.end = run.markers.length;
     runs.push(run);
-    index2 = end;
+    index3 = end;
   }
   pair(runs, wrong);
-  index2 = -1;
-  while (++index2 < tokens.length) {
-    const involved = wrong.get(tokens[index2]);
-    if (involved) return { attention: candidates(tokens, involved, runOf), index: index2 };
+  index3 = -1;
+  while (++index3 < tokens.length) {
+    const involved = wrong.get(tokens[index3]);
+    if (involved) return { attention: candidates(tokens, involved, runOf), index: index3 };
   }
 }
 function encode(tokens, start2) {
@@ -14063,19 +14066,19 @@ function phrasing2(parent, state, info) {
   const indexStack = state.indexStack;
   const children = parent.children || [];
   const results = [];
-  let index2 = -1;
+  let index3 = -1;
   let before = info.before;
   indexStack.push(-1);
   let tracker = state.createTracker(info);
-  while (++index2 < children.length) {
-    const child = children[index2];
+  while (++index3 < children.length) {
+    const child = children[index3];
     let after;
-    indexStack[indexStack.length - 1] = index2;
-    if (index2 + 1 < children.length) {
-      let handle3 = state.handle.handlers[children[index2 + 1].type];
+    indexStack[indexStack.length - 1] = index3;
+    if (index3 + 1 < children.length) {
+      let handle3 = state.handle.handlers[children[index3 + 1].type];
       if (handle3 && handle3.peek) handle3 = handle3.peek;
       after = handle3 ? firstCharacter(
-        handle3(children[index2 + 1], parent, state, {
+        handle3(children[index3 + 1], parent, state, {
           before: "",
           after: "",
           ...tracker.current()
@@ -14100,6 +14103,7 @@ function phrasing2(parent, state, info) {
         state,
         tracker
       );
+      if (!item) continue;
       results.push(item);
       before = lastCharacter(item.sequences[0]);
     } else {
@@ -14122,24 +14126,58 @@ function attentionItem(node2, attention4, state, tracker) {
   const sequences = attentionSequences(node2.type, markers, sizes);
   const sequence = sequences[0];
   const exit3 = state.enter(construct);
-  tracker.move(sequence);
+  const inside = state.createTracker(tracker.current());
+  inside.move(sequence);
   const children = phrasing2(node2, state, {
-    ...tracker.current(),
+    ...inside.current(),
     before: sequence,
     after: sequence
   });
+  exit3();
+  if (children.length === 0) return;
+  tracker.move(sequence);
   tracker.move(serialize3(children, sequence, sequence));
   tracker.move(sequence);
-  exit3();
   return { children, sequences };
+}
+function fix(items, chosen, before, after) {
+  let tokens = render(items, chosen, before, after);
+  let mistake = check(tokens, before, after);
+  while (mistake) {
+    const next = improve(items, chosen, mistake, before, after);
+    if (!next) return;
+    chosen = next.chosen;
+    tokens = next.tokens;
+    mistake = next.mistake;
+  }
+  return tokens;
+}
+function guess(items, chosen, before, after) {
+  let previous3 = before;
+  let index3 = -1;
+  while (++index3 < items.length) {
+    const item = items[index3];
+    if (typeof item === "string") {
+      previous3 = "";
+      continue;
+    }
+    const next = index3 === items.length - 1 ? after : "";
+    const sequence = item.sequences.find(function(value) {
+      const marker = value.charAt(0);
+      return marker !== previous3.charAt(0) && marker !== next.charAt(0) || items.length === 1 && builtins.has(marker) && value.length > before.length;
+    }) || item.sequences[0];
+    if (sequence !== item.sequences[0]) chosen.set(item, sequence);
+    guess(item.children, chosen, sequence, sequence);
+    previous3 = sequence;
+  }
 }
 function render(items, chosen, before, after) {
   const tokens = [];
   let encodeAfter;
   let previous3 = lastCharacter(before);
-  let index2 = -1;
-  while (++index2 < items.length) {
-    const item = items[index2];
+  let index3 = -1;
+  while (++index3 < items.length) {
+    const item = items[index3];
     if (typeof item === "string") {
       const token = { value: item, attention: void 0 };
       if (encodeAfter && encodeAfter === firstCharacter(item)) {
@@ -14152,20 +14190,20 @@ function render(items, chosen, before, after) {
     }
     const sequence = chosen.get(item) || item.sequences[0];
     const marker = sequence.charAt(0);
-    const next = items[index2 + 1];
+    const next = items[index3 + 1];
     const outsideBefore = previous3;
     const outsideAfter = firstCharacter(
       next === void 0 ? after : typeof next === "string" ? next : chosen.get(next) || next.sequences[0]
     );
     const inside = render(item.children, chosen, sequence, sequence);
-    const head = inside.length > 0 ? inside[0].value : "";
+    const head = inside[0].value;
     const open = encodeInfo(
       outsideBefore.charCodeAt(outsideBefore.length - 1),
       head.charCodeAt(0),
       marker
     );
     if (open.inside) encode(inside, true);
-    const tail = inside.length > 0 ? lastCharacter(inside[inside.length - 1].value) : "";
+    const tail = lastCharacter(inside[inside.length - 1].value);
     const close = encodeInfo(
       outsideAfter.charCodeAt(0),
       tail.charCodeAt(tail.length - 1),
@@ -14185,32 +14223,26 @@ function render(items, chosen, before, after) {
   return tokens;
 }
 function serialize3(items, before, after) {
-  let chosen = /* @__PURE__ */ new Map();
-  const initial = render(items, chosen, before, after);
-  let tokens = initial;
-  let mistake = check(tokens, before, after);
-  while (mistake) {
-    const next = improve(items, chosen, mistake, before, after);
-    if (!next) {
-      tokens = initial;
-      break;
-    }
-    chosen = next.chosen;
-    tokens = next.tokens;
-    mistake = next.mistake;
-  }
+  const guessed = /* @__PURE__ */ new Map();
+  guess(items, guessed, before, after);
+  const tokens = (
+    // Start from guesses (based on the preferred sequences).
+    (guessed.size > 0 ? fix(items, guessed, before, after) : void 0) || // If stuck, start from the preferred sequences instead.
+    fix(items, /* @__PURE__ */ new Map(), before, after) || // If stuck again, use the preferred sequences as they are.
+    render(items, /* @__PURE__ */ new Map(), before, after)
+  );
   let result = "";
   for (const token of tokens) result += token.value;
   return result;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/emphasis.js
+// node_modules/mdast-util-to-markdown/lib/handle/emphasis.js
 emphasis2.attention = attention2;
 emphasis2.peek = peek;
 function emphasis2(node2, _, state, info) {
   const exit3 = state.enter("phrasing");
   const item = attentionItem(node2, attention2, state, state.createTracker(info));
-  const value = serialize3([item], info.before, info.after);
+  const value = item ? serialize3([item], info.before, info.after) : "";
   exit3();
   return value;
 }
@@ -14226,7 +14258,7 @@ function peek(_, _1, state) {
   return state.options.emphasis || "*";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/format-heading-as-setext.js
+// node_modules/mdast-util-to-markdown/lib/util/format-heading-as-setext.js
 function formatHeadingAsSetext(node2, state) {
   let literalWithBreak = false;
   visit(node2, function(node3) {
@@ -14240,7 +14272,7 @@ function formatHeadingAsSetext(node2, state) {
   );
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/heading.js
+// node_modules/mdast-util-to-markdown/lib/handle/heading.js
 function heading2(node2, _, state, info) {
   const rank = Math.max(Math.min(6, node2.depth || 1), 1);
   const tracker = state.createTracker(info);
@@ -14283,7 +14315,7 @@ function heading2(node2, _, state, info) {
   return value;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/html.js
+// node_modules/mdast-util-to-markdown/lib/handle/html.js
 html4.peek = htmlPeek;
 function html4(node2) {
   return node2.value || "";
@@ -14292,7 +14324,7 @@ function htmlPeek() {
   return "<";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/image.js
+// node_modules/mdast-util-to-markdown/lib/handle/image.js
 image2.peek = imagePeek;
 function image2(node2, _, state, info) {
   const quote = checkQuote(state);
@@ -14308,8 +14340,8 @@ function image2(node2, _, state, info) {
   subexit();
   if (
     // If there’s no url but there is a title…
-    !node2.url && node2.title || // If there are control characters or whitespace.
-    /[\0- \u007F]/.test(node2.url)
+    !node2.url && node2.title || // If there are control characters, whitespace, or a leading `<`.
+    /^<|[\0- \u007F]/.test(node2.url)
   ) {
     subexit = state.enter("destinationLiteral");
     value += tracker.move("<");
@@ -14349,7 +14381,7 @@ function imagePeek() {
   return "!";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/image-reference.js
+// node_modules/mdast-util-to-markdown/lib/handle/image-reference.js
 imageReference2.peek = imageReferencePeek;
 function imageReference2(node2, _, state, info) {
   const type = node2.referenceType;
@@ -14390,20 +14422,20 @@ function imageReferencePeek() {
   return "!";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/inline-code.js
+// node_modules/mdast-util-to-markdown/lib/handle/inline-code.js
 inlineCode2.peek = inlineCodePeek;
 function inlineCode2(node2, _, state) {
   let value = node2.value || "";
   let sequence = "`";
-  let index2 = -1;
+  let index3 = -1;
   while (new RegExp("(^|[^`])" + sequence + "([^`]|$)").test(value)) {
     sequence += "`";
   }
   if (/[^\n\r ]/.test(value) && (/^[\n\r ]/.test(value) && /[\n\r ]$/.test(value) || /^`|`$/.test(value))) {
     value = " " + value + " ";
   }
-  while (++index2 < state.unsafe.length) {
-    const pattern = state.unsafe[index2];
+  while (++index3 < state.unsafe.length) {
+    const pattern = state.unsafe[index3];
     const expression = state.compilePattern(pattern);
     if (!pattern.atBreak) continue;
     let match;
@@ -14421,7 +14453,7 @@ function inlineCodePeek() {
   return "`";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/format-link-as-autolink.js
+// node_modules/mdast-util-to-markdown/lib/util/format-link-as-autolink.js
 function formatLinkAsAutolink(node2, state) {
   const raw = toString(node2);
   return Boolean(
@@ -14436,7 +14468,7 @@ function formatLinkAsAutolink(node2, state) {
   );
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/link.js
+// node_modules/mdast-util-to-markdown/lib/handle/link.js
 link2.peek = linkPeek;
 function link2(node2, _, state, info) {
   const quote = checkQuote(state);
@@ -14472,15 +14504,15 @@ function link2(node2, _, state, info) {
   value += tracker.move(text8);
   subexit();
   value += tracker.move("](");
-  const enclose = /[\0- \u007F]/.test(node2.url);
+  const enclose = /^<|[\0- \u007F]/.test(node2.url);
   const last = info.before.charAt(info.before.length - 1);
   let title = node2.title || void 0;
   if (!title && !enclose && (last === "\n" || last === "\r")) {
-    let index2 = 0;
-    while (index2 < text8.length && text8.charCodeAt(index2) !== 93) {
-      index2 += text8.charCodeAt(index2) === 92 ? 2 : 1;
+    let index3 = 0;
+    while (index3 < text8.length && text8.charCodeAt(index3) !== 93) {
+      index3 += text8.charCodeAt(index3) === 92 ? 2 : 1;
     }
-    if (text8.charCodeAt(index2 + 1) === 58) title = "";
+    if (text8.charCodeAt(index3 + 1) === 58) title = "";
   }
   if (
     // If there’s no url but there is a title…
@@ -14525,7 +14557,7 @@ function linkPeek(node2, _, state) {
   return formatLinkAsAutolink(node2, state) ? "<" : "[";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/link-reference.js
+// node_modules/mdast-util-to-markdown/lib/handle/link-reference.js
 linkReference2.peek = linkReferencePeek;
 function linkReference2(node2, _, state, info) {
   const type = node2.referenceType;
@@ -14566,7 +14598,7 @@ function linkReferencePeek() {
   return "[";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-bullet.js
+// node_modules/mdast-util-to-markdown/lib/util/check-bullet.js
 function checkBullet(state) {
   const marker = state.options.bullet || "*";
   if (marker !== "*" && marker !== "+" && marker !== "-") {
@@ -14577,7 +14609,7 @@ function checkBullet(state) {
   return marker;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-bullet-other.js
+// node_modules/mdast-util-to-markdown/lib/util/check-bullet-other.js
 function checkBulletOther(state) {
   const bullet = checkBullet(state);
   const bulletOther = state.options.bulletOther;
@@ -14597,7 +14629,7 @@ function checkBulletOther(state) {
   return bulletOther;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-bullet-ordered.js
+// node_modules/mdast-util-to-markdown/lib/util/check-bullet-ordered.js
 function checkBulletOrdered(state) {
   const marker = state.options.bulletOrdered || ".";
   if (marker !== "." && marker !== ")") {
@@ -14608,7 +14640,7 @@ function checkBulletOrdered(state) {
   return marker;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-rule.js
+// node_modules/mdast-util-to-markdown/lib/util/check-rule.js
 function checkRule(state) {
   const marker = state.options.rule || "*";
   if (marker !== "*" && marker !== "-" && marker !== "_") {
@@ -14619,7 +14651,7 @@ function checkRule(state) {
   return marker;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/list.js
+// node_modules/mdast-util-to-markdown/lib/handle/list.js
 function list3(node2, parent, state, info) {
   const exit3 = state.enter("list");
   const bulletCurrent = state.bulletCurrent;
@@ -14638,9 +14670,9 @@ function list3(node2, parent, state, info) {
       useDifferentMarker = true;
     }
     if (checkRule(state) === bullet && firstListItem) {
-      let index2 = -1;
-      while (++index2 < node2.children.length) {
-        const item = node2.children[index2];
+      let index3 = -1;
+      while (++index3 < node2.children.length) {
+        const item = node2.children[index3];
         if (item && item.type === "listItem" && item.children && item.children[0] && item.children[0].type === "thematicBreak") {
           useDifferentMarker = true;
           break;
@@ -14659,7 +14691,7 @@ function list3(node2, parent, state, info) {
   return value;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-list-item-indent.js
+// node_modules/mdast-util-to-markdown/lib/util/check-list-item-indent.js
 function checkListItemIndent(state) {
   const style = state.options.listItemIndent || "one";
   if (style !== "tab" && style !== "one" && style !== "mixed") {
@@ -14670,7 +14702,7 @@ function checkListItemIndent(state) {
   return style;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/list-item.js
+// node_modules/mdast-util-to-markdown/lib/handle/list-item.js
 function listItem2(node2, parent, state, info) {
   const listItemIndent = checkListItemIndent(state);
   let bullet = state.bulletCurrent || checkBullet(state);
@@ -14691,15 +14723,15 @@ function listItem2(node2, parent, state, info) {
   );
   exit3();
   return value;
-  function map3(line, index2, blank) {
-    if (index2) {
+  function map3(line, index3, blank) {
+    if (index3) {
       return (blank ? "" : " ".repeat(size)) + line;
     }
     return (blank ? bullet : bullet + " ".repeat(size - bullet.length)) + line;
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/paragraph.js
+// node_modules/mdast-util-to-markdown/lib/handle/paragraph.js
 function paragraph2(node2, _, state, info) {
   const exit3 = state.enter("paragraph");
   const subexit = state.enter("phrasing");
@@ -14709,7 +14741,7 @@ function paragraph2(node2, _, state, info) {
   return value;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/root.js
+// node_modules/mdast-util-to-markdown/lib/handle/root.js
 function root3(node2, _, state, info) {
   const hasPhrasing = node2.children.some(function(d) {
     return phrasing(d);
@@ -14721,7 +14753,7 @@ function root3(node2, _, state, info) {
   return value;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-strong.js
+// node_modules/mdast-util-to-markdown/lib/util/check-strong.js
 function checkStrong(state) {
   const marker = state.options.strong || "*";
   if (marker !== "*" && marker !== "_") {
@@ -14732,13 +14764,13 @@ function checkStrong(state) {
   return marker;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/strong.js
+// node_modules/mdast-util-to-markdown/lib/handle/strong.js
 strong2.attention = attention3;
 strong2.peek = peek2;
 function strong2(node2, _, state, info) {
   const exit3 = state.enter("phrasing");
   const item = attentionItem(node2, attention3, state, state.createTracker(info));
-  const value = serialize3([item], info.before, info.after);
+  const value = item ? serialize3([item], info.before, info.after) : "";
   exit3();
   return value;
 }
@@ -14754,18 +14786,18 @@ function peek2(_, _1, state) {
   return state.options.strong || "*";
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/text.js
+// node_modules/mdast-util-to-markdown/lib/handle/text.js
 function text6(node2, parent, state, info) {
   const siblings = parent ? parent.children : [];
-  const index2 = state.indexStack[state.indexStack.length - 1];
+  const index3 = state.indexStack[state.indexStack.length - 1];
   return state.safe(node2.value, {
     ...info,
-    afterNode: siblings[index2 + 1],
-    beforeNode: siblings[index2 - 1]
+    afterNode: siblings[index3 + 1],
+    beforeNode: siblings[index3 - 1]
   });
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/util/check-rule-repetition.js
+// node_modules/mdast-util-to-markdown/lib/util/check-rule-repetition.js
 function checkRuleRepetition(state) {
   const repetition = state.options.ruleRepetition || 3;
   if (repetition < 3) {
@@ -14776,13 +14808,13 @@ function checkRuleRepetition(state) {
   return repetition;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/thematic-break.js
+// node_modules/mdast-util-to-markdown/lib/handle/thematic-break.js
 function thematicBreak3(_, _1, state) {
   const value = (checkRule(state) + (state.options.ruleSpaces ? " " : "")).repeat(checkRuleRepetition(state));
   return state.options.ruleSpaces ? value.slice(0, -1) : value;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-to-markdown/lib/handle/index.js
+// node_modules/mdast-util-to-markdown/lib/handle/index.js
 var handle = {
   blockquote: blockquote2,
   break: hardBreak2,
@@ -14806,7 +14838,7 @@ var handle = {
   thematicBreak: thematicBreak3
 };
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-gfm-table/lib/index.js
+// node_modules/mdast-util-gfm-table/lib/index.js
 function gfmTableFromMarkdown() {
   return {
     enter: {
@@ -14833,7 +14865,8 @@ function enterTable(token) {
       align: align.map(function(d) {
         return d === "none" ? null : d;
       }),
-      children: []
+      children: [],
+      position: void 0
     },
     token
   );
@@ -14844,13 +14877,13 @@ function exitTable(token) {
   this.data.inTable = void 0;
 }
 function enterRow(token) {
-  this.enter({ type: "tableRow", children: [] }, token);
+  this.enter({ type: "tableRow", children: [], position: void 0 }, token);
 }
 function exit2(token) {
   this.exit(token);
 }
 function enterCell(token) {
-  this.enter({ type: "tableCell", children: [] }, token);
+  this.enter({ type: "tableCell", children: [], position: void 0 }, token);
 }
 function exitCodeText(token) {
   let value = this.resume();
@@ -14867,11 +14900,20 @@ function replace($0, $1) {
 }
 function gfmTableToMarkdown(options) {
   const settings = options || {};
-  const padding = settings.tableCellPadding;
-  const alignDelimiters = settings.tablePipeAlign;
-  const stringLength = settings.stringLength;
+  const {
+    tableCellPadding: padding,
+    tablePipeAlign: alignDelimiters,
+    stringLength
+  } = settings;
   const around = padding ? " " : "|";
   return {
+    handlers: {
+      inlineCode: inlineCodeWithTable,
+      table: handleTable,
+      tableCell: handleTableCell,
+      tableRow: handleTableRow
+    },
+    join: [joinTable],
     unsafe: [
       { character: "\r", inConstruct: "tableCell" },
       { character: "\n", inConstruct: "tableCell" },
@@ -14889,16 +14931,22 @@ function gfmTableToMarkdown(options) {
       // breaks, and setex heading underlines though:
       // <https://github.com/syntax-tree/mdast-util-to-markdown/blob/51a2038/lib/unsafe.js#L57>
       { atBreak: true, character: "-", after: "[:|-]" }
-    ],
-    handlers: {
-      inlineCode: inlineCodeWithTable,
-      table: handleTable,
-      tableCell: handleTableCell,
-      tableRow: handleTableRow
-    }
+    ]
   };
   function handleTable(node2, _, state, info) {
-    return serializeData(handleTableAsData(node2, state, info), node2.align);
+    const matrix = handleTableAsData(node2, state, info);
+    const head = matrix[0];
+    if (head) {
+      let columns = node2.align ? node2.align.length : 0;
+      let index3 = -1;
+      if (!columns) {
+        while (++index3 < matrix.length) {
+          if (matrix[index3].length > columns) columns = matrix[index3].length;
+        }
+      }
+      while (head.length < columns) head.push("");
+    }
+    return serializeData(matrix, node2.align);
   }
   function handleTableRow(node2, _, state, info) {
     const row = handleTableRowAsData(node2, state, info);
@@ -14920,46 +14968,73 @@ function gfmTableToMarkdown(options) {
   function serializeData(matrix, align) {
     return markdownTable(matrix, {
       align,
-      // @ts-expect-error: `markdown-table` types should support `null`.
       alignDelimiters,
-      // @ts-expect-error: `markdown-table` types should support `null`.
+      fillRows: false,
       padding,
-      // @ts-expect-error: `markdown-table` types should support `null`.
       stringLength
     });
   }
   function handleTableAsData(node2, state, info) {
-    const children = node2.children;
-    let index2 = -1;
+    const { children } = node2;
+    let index3 = -1;
     const result = [];
     const subexit = state.enter("table");
-    while (++index2 < children.length) {
-      result[index2] = handleTableRowAsData(children[index2], state, info);
+    while (++index3 < children.length) {
+      result[index3] = handleTableRowAsData(children[index3], state, info);
     }
     subexit();
     return result;
   }
   function handleTableRowAsData(node2, state, info) {
-    const children = node2.children;
-    let index2 = -1;
+    const { children } = node2;
+    let index3 = -1;
     const result = [];
     const subexit = state.enter("tableRow");
-    while (++index2 < children.length) {
-      result[index2] = handleTableCell(children[index2], node2, state, info);
+    while (++index3 < children.length) {
+      result[index3] = handleTableCell(children[index3], node2, state, info);
     }
     subexit();
     return result;
   }
   function inlineCodeWithTable(node2, parent, state) {
-    let value = handle.inlineCode(node2, parent, state);
-    if (state.stack.includes("tableCell")) {
-      value = value.replace(/\|/g, "\\$&");
+    const value = handle.inlineCode(node2, parent, state);
+    if (!state.stack.includes("tableCell")) return value;
+    const result = [];
+    let start2 = 0;
+    let index3 = value.indexOf("|");
+    while (index3 !== -1) {
+      let before = index3;
+      while (before > start2 && value.charCodeAt(before - 1) === 92) {
+        before--;
+      }
+      result.push(value.slice(start2, index3));
+      if ((index3 - before) % 2 === 0) result.push("\\");
+      start2 = index3;
+      index3 = value.indexOf("|", index3 + 1);
     }
-    return value;
+    result.push(value.slice(start2));
+    return result.join("");
   }
 }
+function joinTable(left, right, parent, state) {
+  if (left.type === "table" && parent.type === "listItem" && parent.spread === false && (right.type === "definition" || right.type === "heading" && formatHeadingAsSetext2(right, state) || right.type === "paragraph" || right.type === "table")) {
+    return 1;
+  }
+}
+function formatHeadingAsSetext2(node2, state) {
+  let literalWithBreak = false;
+  visit(node2, function(node3) {
+    if (node3.type === "break" || "value" in node3 && /\r?\n|\r/.test(node3.value)) {
+      literalWithBreak = true;
+      return EXIT;
+    }
+  });
+  return Boolean(
+    (!node2.depth || node2.depth < 3) && toString(node2) && (state.options.setext || literalWithBreak)
+  );
+}
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-gfm-task-list-item/lib/index.js
+// node_modules/mdast-util-gfm-task-list-item/lib/index.js
 function gfmTaskListItemFromMarkdown() {
   return {
     exit: {
@@ -14971,8 +15046,8 @@ function gfmTaskListItemFromMarkdown() {
 }
 function gfmTaskListItemToMarkdown() {
   return {
-    unsafe: [{ atBreak: true, character: "-", after: "[:|-]" }],
-    handlers: { listItem: listItemWithTaskListItem }
+    handlers: { paragraph: paragraphWithTaskListItem },
+    join: [joinDefinitionsBeforeTaskListItemParagraph]
   };
 }
 function exitCheck(token) {
@@ -14988,51 +15063,68 @@ function exitParagraphWithTaskListItem(token) {
     const head = node2.children[0];
     if (head && head.type === "text") {
       const siblings = parent.children;
-      let index2 = -1;
-      let firstParaghraph;
-      while (++index2 < siblings.length) {
-        const sibling2 = siblings[index2];
+      let index3 = -1;
+      let firstParagraph;
+      while (++index3 < siblings.length) {
+        const sibling2 = siblings[index3];
         if (sibling2.type === "paragraph") {
-          firstParaghraph = sibling2;
+          firstParagraph = sibling2;
           break;
         }
       }
-      if (firstParaghraph === node2) {
+      if (firstParagraph === node2) {
         head.value = head.value.slice(1);
         if (head.value.length === 0) {
           node2.children.shift();
         } else if (node2.position && head.position && typeof head.position.start.offset === "number") {
           head.position.start.column++;
           head.position.start.offset++;
-          node2.position.start = Object.assign({}, head.position.start);
+          node2.position.start = { ...head.position.start };
         }
       }
     }
   }
   this.exit(token);
 }
-function listItemWithTaskListItem(node2, parent, state, info) {
-  const head = node2.children[0];
-  const checkable = typeof node2.checked === "boolean" && head && head.type === "paragraph";
-  const checkbox = "[" + (node2.checked ? "x" : " ") + "] ";
+function paragraphWithTaskListItem(node2, parent, state, info) {
+  if (!parent || parent.type !== "listItem" || taskListItemParagraph(parent) !== node2) {
+    return handle.paragraph(node2, parent, state, info);
+  }
+  const checkbox = "[" + (parent.checked ? "x" : " ") + "] ";
   const tracker = state.createTracker(info);
-  if (checkable) {
-    tracker.move(checkbox);
+  tracker.move(checkbox);
+  const value = handle.paragraph(
+    node2.children.length > 0 ? node2 : { type: "paragraph", children: [{ type: "text", value: " " }] },
+    parent,
+    state,
+    { ...info, ...tracker.current() }
+  );
+  return checkbox + value;
+}
+function joinDefinitionsBeforeTaskListItemParagraph(left, _, parent) {
+  if (!(left.type === "definition" && parent.type === "listItem")) {
+    return;
   }
-  let value = handle.listItem(node2, parent, state, {
-    ...info,
-    ...tracker.current()
-  });
-  if (checkable) {
-    value = value.replace(/^(?:[*+-]|\d+\.)([\r\n]| {1,3})/, check2);
+  const paragraph3 = taskListItemParagraph(parent);
+  if (paragraph3 && parent.children.indexOf(left) < parent.children.indexOf(paragraph3)) {
+    return 0;
   }
-  return value;
-  function check2($0) {
-    return $0 + checkbox;
+}
+function taskListItemParagraph(node2) {
+  if (typeof node2.checked !== "boolean") {
+    return;
+  }
+  for (const child of node2.children) {
+    if (child.type === "paragraph") {
+      return child;
+    }
+    if (child.type !== "definition") {
+      return;
+    }
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/mdast-util-gfm/lib/index.js
+// node_modules/mdast-util-gfm/lib/index.js
 function gfmFromMarkdown() {
   return [
     gfmAutolinkLiteralFromMarkdown(),
@@ -15054,7 +15146,7 @@ function gfmToMarkdown(options) {
   };
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-extension-gfm-autolink-literal/lib/syntax.js
+// node_modules/micromark-extension-gfm-autolink-literal/lib/syntax.js
 var wwwPrefix = {
   tokenize: tokenizeWwwPrefix,
   partial: true
@@ -15377,10 +15469,10 @@ function gfmAtext(code4) {
   return code4 === 43 || code4 === 45 || code4 === 46 || code4 === 95 || asciiAlphanumeric(code4);
 }
 function previousUnbalanced(events) {
-  let index2 = events.length;
+  let index3 = events.length;
   let result = false;
-  while (index2--) {
-    const token = events[index2][1];
+  while (index3--) {
+    const token = events[index3][1];
     if ((token.type === "labelLink" || token.type === "labelImage") && !token._balanced) {
       result = true;
       break;
@@ -15396,7 +15488,7 @@ function previousUnbalanced(events) {
   return result;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-extension-gfm-footnote/lib/syntax.js
+// node_modules/micromark-extension-gfm-footnote/lib/syntax.js
 var indent = {
   tokenize: tokenizeIndent2,
   partial: true
@@ -15429,11 +15521,11 @@ function gfmFootnote() {
 }
 function tokenizePotentialGfmFootnoteCall(effects, ok3, nok) {
   const self2 = this;
-  let index2 = self2.events.length;
+  let index3 = self2.events.length;
   const defined = self2.parser.gfmFootnotes || (self2.parser.gfmFootnotes = []);
   let labelStart;
-  while (index2--) {
-    const token = self2.events[index2][1];
+  while (index3--) {
+    const token = self2.events[index3][1];
     if (token.type === "labelImage") {
       labelStart = token;
       break;
@@ -15461,25 +15553,25 @@ function tokenizePotentialGfmFootnoteCall(effects, ok3, nok) {
   }
 }
 function resolveToPotentialGfmFootnoteCall(events, context) {
-  let index2 = events.length;
+  let index3 = events.length;
   let labelStart;
-  while (index2--) {
-    if (events[index2][1].type === "labelImage" && events[index2][0] === "enter") {
-      labelStart = events[index2][1];
+  while (index3--) {
+    if (events[index3][1].type === "labelImage" && events[index3][0] === "enter") {
+      labelStart = events[index3][1];
       break;
     }
   }
-  events[index2 + 1][1].type = "data";
-  events[index2 + 3][1].type = "gfmFootnoteCallLabelMarker";
+  events[index3 + 1][1].type = "data";
+  events[index3 + 3][1].type = "gfmFootnoteCallLabelMarker";
   const call = {
     type: "gfmFootnoteCall",
-    start: Object.assign({}, events[index2 + 3][1].start),
+    start: Object.assign({}, events[index3 + 3][1].start),
     end: Object.assign({}, events[events.length - 1][1].end)
   };
   const marker = {
     type: "gfmFootnoteCallMarker",
-    start: Object.assign({}, events[index2 + 3][1].end),
-    end: Object.assign({}, events[index2 + 3][1].end)
+    start: Object.assign({}, events[index3 + 3][1].end),
+    end: Object.assign({}, events[index3 + 3][1].end)
   };
   marker.end.column++;
   marker.end.offset++;
@@ -15497,12 +15589,12 @@ function resolveToPotentialGfmFootnoteCall(events, context) {
   };
   const replacement = [
     // Take the `labelImageMarker` (now `data`, the `!`)
-    events[index2 + 1],
-    events[index2 + 2],
+    events[index3 + 1],
+    events[index3 + 2],
     ["enter", call, context],
     // The `[`
-    events[index2 + 3],
-    events[index2 + 4],
+    events[index3 + 3],
+    events[index3 + 4],
     // The `^`.
     ["enter", marker, context],
     ["exit", marker, context],
@@ -15516,7 +15608,7 @@ function resolveToPotentialGfmFootnoteCall(events, context) {
     events[events.length - 1],
     ["exit", call, context]
   ];
-  events.splice(index2, events.length - index2 + 1, ...replacement);
+  events.splice(index3, events.length - index3 + 1, ...replacement);
   return events;
 }
 function tokenizeGfmFootnoteCall(effects, ok3, nok) {
@@ -15671,7 +15763,7 @@ function tokenizeIndent2(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-extension-gfm-strikethrough/lib/syntax.js
+// node_modules/micromark-extension-gfm-strikethrough/lib/syntax.js
 function gfmStrikethrough(options) {
   const options_ = options || {};
   let single = options_.singleTilde;
@@ -15695,42 +15787,42 @@ function gfmStrikethrough(options) {
     }
   };
   function resolveAllStrikethrough(events, context) {
-    let index2 = -1;
-    while (++index2 < events.length) {
-      if (events[index2][0] === "enter" && events[index2][1].type === "strikethroughSequenceTemporary" && events[index2][1]._close) {
-        let open = index2;
+    let index3 = -1;
+    while (++index3 < events.length) {
+      if (events[index3][0] === "enter" && events[index3][1].type === "strikethroughSequenceTemporary" && events[index3][1]._close) {
+        let open = index3;
         while (open--) {
           if (events[open][0] === "exit" && events[open][1].type === "strikethroughSequenceTemporary" && events[open][1]._open && // If the sizes are the same:
-          events[index2][1].end.offset - events[index2][1].start.offset === events[open][1].end.offset - events[open][1].start.offset) {
-            events[index2][1].type = "strikethroughSequence";
+          events[index3][1].end.offset - events[index3][1].start.offset === events[open][1].end.offset - events[open][1].start.offset) {
+            events[index3][1].type = "strikethroughSequence";
             events[open][1].type = "strikethroughSequence";
             const strikethrough2 = {
               type: "strikethrough",
               start: Object.assign({}, events[open][1].start),
-              end: Object.assign({}, events[index2][1].end)
+              end: Object.assign({}, events[index3][1].end)
             };
             const text8 = {
               type: "strikethroughText",
               start: Object.assign({}, events[open][1].end),
-              end: Object.assign({}, events[index2][1].start)
+              end: Object.assign({}, events[index3][1].start)
             };
             const nextEvents = [["enter", strikethrough2, context], ["enter", events[open][1], context], ["exit", events[open][1], context], ["enter", text8, context]];
             const insideSpan2 = context.parser.constructs.insideSpan.null;
             if (insideSpan2) {
-              splice(nextEvents, nextEvents.length, 0, resolveAll(insideSpan2, events.slice(open + 1, index2), context));
+              splice(nextEvents, nextEvents.length, 0, resolveAll(insideSpan2, events.slice(open + 1, index3), context));
             }
-            splice(nextEvents, nextEvents.length, 0, [["exit", text8, context], ["enter", events[index2][1], context], ["exit", events[index2][1], context], ["exit", strikethrough2, context]]);
-            splice(events, open - 1, index2 - open + 3, nextEvents);
-            index2 = open + nextEvents.length - 2;
+            splice(nextEvents, nextEvents.length, 0, [["exit", text8, context], ["enter", events[index3][1], context], ["exit", events[index3][1], context], ["exit", strikethrough2, context]]);
+            splice(events, open - 1, index3 - open + 3, nextEvents);
+            index3 = open + nextEvents.length - 2;
             break;
           }
         }
       }
     }
-    index2 = -1;
-    while (++index2 < events.length) {
-      if (events[index2][1].type === "strikethroughSequenceTemporary") {
-        events[index2][1].type = "data";
+    index3 = -1;
+    while (++index3 < events.length) {
+      if (events[index3][1].type === "strikethroughSequenceTemporary") {
+        events[index3][1].type = "data";
       }
     }
     return events;
@@ -15765,7 +15857,7 @@ function gfmStrikethrough(options) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-extension-gfm-table/lib/edit-map.js
+// node_modules/micromark-extension-gfm-table/lib/edit-map.js
 var EditMap2 = class {
   /**
    * Create a new edit map.
@@ -15786,8 +15878,8 @@ var EditMap2 = class {
    * @returns {undefined}
    *   Nothing.
    */
-  add(index2, remove, add) {
-    addImplementation2(this, index2, remove, add);
+  add(index3, remove, add) {
+    addImplementation2(this, index3, remove, add);
   }
   // To do: add this when moving to `micromark`.
   // /**
@@ -15816,12 +15908,12 @@ var EditMap2 = class {
     if (this.map.length === 0) {
       return;
     }
-    let index2 = this.map.length;
+    let index3 = this.map.length;
     const vecs = [];
-    while (index2 > 0) {
-      index2 -= 1;
-      vecs.push(events.slice(this.map[index2][0] + this.map[index2][1]), this.map[index2][2]);
-      events.length = this.map[index2][0];
+    while (index3 > 0) {
+      index3 -= 1;
+      vecs.push(events.slice(this.map[index3][0] + this.map[index3][1]), this.map[index3][2]);
+      events.length = this.map[index3][0];
     }
     vecs.push(events.slice());
     events.length = 0;
@@ -15851,19 +15943,19 @@ function addImplementation2(editMap, at2, remove, add) {
   editMap.index.set(at2, change);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-extension-gfm-table/lib/infer.js
-function gfmTableAlign(events, index2) {
+// node_modules/micromark-extension-gfm-table/lib/infer.js
+function gfmTableAlign(events, index3) {
   let inDelimiterRow = false;
   const align = [];
-  while (index2 < events.length) {
-    const event = events[index2];
+  while (index3 < events.length) {
+    const event = events[index3];
     if (inDelimiterRow) {
       if (event[0] === "enter") {
         if (event[1].type === "tableContent") {
-          align.push(events[index2 + 1][1].type === "tableDelimiterMarker" ? "left" : "none");
+          align.push(events[index3 + 1][1].type === "tableDelimiterMarker" ? "left" : "none");
         }
       } else if (event[1].type === "tableContent") {
-        if (events[index2 - 1][1].type === "tableDelimiterMarker") {
+        if (events[index3 - 1][1].type === "tableDelimiterMarker") {
           const alignIndex = align.length - 1;
           align[alignIndex] = align[alignIndex] === "left" ? "center" : "right";
         }
@@ -15873,12 +15965,12 @@ function gfmTableAlign(events, index2) {
     } else if (event[0] === "enter" && event[1].type === "tableDelimiterRow") {
       inDelimiterRow = true;
     }
-    index2 += 1;
+    index3 += 1;
   }
   return align;
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-extension-gfm-table/lib/syntax.js
+// node_modules/micromark-extension-gfm-table/lib/syntax.js
 function gfmTable() {
   return {
     flow: {
@@ -15897,19 +15989,19 @@ function tokenizeTable(effects, ok3, nok) {
   let seen;
   return start2;
   function start2(code4) {
-    let index2 = self2.events.length - 1;
-    while (index2 > -1) {
+    let index3 = self2.events.length - 1;
+    while (index3 > -1) {
       const {
         type
-      } = self2.events[index2][1];
+      } = self2.events[index3][1];
       if (type === "lineEnding" || // Note: markdown-rs uses `whitespace` instead of `linePrefix`
       type === "linePrefix") {
-        index2--;
+        index3--;
       } else {
         break;
       }
     }
-    const tail = index2 > -1 ? self2.events[index2][1].type : null;
+    const tail = index3 > -1 ? self2.events[index3][1].type : null;
     const next = tail === "tableHead" || tail === "tableRow" ? bodyRowStart : headRowBefore;
     if (next === bodyRowStart && self2.parser.lazy[self2.now().line]) {
       return nok(code4);
@@ -16111,7 +16203,7 @@ function tokenizeTable(effects, ok3, nok) {
   }
 }
 function resolveTable(events, context) {
-  let index2 = -1;
+  let index3 = -1;
   let inFirstCellAwaitingPipe = true;
   let rowKind = 0;
   let lastCell = [0, 0, 0, 0];
@@ -16122,8 +16214,8 @@ function resolveTable(events, context) {
   let currentBody;
   let currentCell;
   const map3 = new EditMap2();
-  while (++index2 < events.length) {
-    const event = events[index2];
+  while (++index3 < events.length) {
+    const event = events[index3];
     const token = event[1];
     if (event[0] === "enter") {
       if (token.type === "tableHead") {
@@ -16139,12 +16231,12 @@ function resolveTable(events, context) {
           // Note: correct end is set later.
           end: Object.assign({}, token.end)
         };
-        map3.add(index2, 0, [["enter", currentTable, context]]);
+        map3.add(index3, 0, [["enter", currentTable, context]]);
       } else if (token.type === "tableRow" || token.type === "tableDelimiterRow") {
         inFirstCellAwaitingPipe = true;
         currentCell = void 0;
         lastCell = [0, 0, 0, 0];
-        cell = [0, index2 + 1, 0, 0];
+        cell = [0, index3 + 1, 0, 0];
         if (afterHeadAwaitingFirstBodyRow) {
           afterHeadAwaitingFirstBodyRow = false;
           currentBody = {
@@ -16153,7 +16245,7 @@ function resolveTable(events, context) {
             // Note: correct end is set later.
             end: Object.assign({}, token.end)
           };
-          map3.add(index2, 0, [["enter", currentBody, context]]);
+          map3.add(index3, 0, [["enter", currentBody, context]]);
         }
         rowKind = token.type === "tableDelimiterRow" ? 2 : currentBody ? 3 : 1;
       } else if (rowKind && (token.type === "data" || token.type === "tableDelimiterMarker" || token.type === "tableDelimiterFiller")) {
@@ -16164,7 +16256,7 @@ function resolveTable(events, context) {
             currentCell = flushCell(map3, context, lastCell, rowKind, void 0, currentCell);
             lastCell = [0, 0, 0, 0];
           }
-          cell[2] = index2;
+          cell[2] = index3;
         }
       } else if (token.type === "tableCellDivider") {
         if (inFirstCellAwaitingPipe) {
@@ -16175,34 +16267,34 @@ function resolveTable(events, context) {
             currentCell = flushCell(map3, context, lastCell, rowKind, void 0, currentCell);
           }
           lastCell = cell;
-          cell = [lastCell[1], index2, 0, 0];
+          cell = [lastCell[1], index3, 0, 0];
         }
       }
     } else if (token.type === "tableHead") {
       afterHeadAwaitingFirstBodyRow = true;
-      lastTableEnd = index2;
+      lastTableEnd = index3;
     } else if (token.type === "tableRow" || token.type === "tableDelimiterRow") {
-      lastTableEnd = index2;
+      lastTableEnd = index3;
       if (lastCell[1] !== 0) {
         cell[0] = cell[1];
-        currentCell = flushCell(map3, context, lastCell, rowKind, index2, currentCell);
+        currentCell = flushCell(map3, context, lastCell, rowKind, index3, currentCell);
       } else if (cell[1] !== 0) {
-        currentCell = flushCell(map3, context, cell, rowKind, index2, currentCell);
+        currentCell = flushCell(map3, context, cell, rowKind, index3, currentCell);
       }
       rowKind = 0;
     } else if (rowKind && (token.type === "data" || token.type === "tableDelimiterMarker" || token.type === "tableDelimiterFiller")) {
-      cell[3] = index2;
+      cell[3] = index3;
     }
   }
   if (lastTableEnd !== 0) {
     flushTableEnd(map3, context, lastTableEnd, currentTable, currentBody);
   }
   map3.consume(context.events);
-  index2 = -1;
-  while (++index2 < context.events.length) {
-    const event = context.events[index2];
+  index3 = -1;
+  while (++index3 < context.events.length) {
+    const event = context.events[index3];
     if (event[0] === "enter" && event[1].type === "table") {
-      event[1]._align = gfmTableAlign(context.events, index2);
+      event[1]._align = gfmTableAlign(context.events, index3);
     }
   }
   return events;
@@ -16252,24 +16344,24 @@ function flushCell(map3, context, range, rowKind, rowEnd, previousCell) {
   }
   return previousCell;
 }
-function flushTableEnd(map3, context, index2, table2, tableBody) {
+function flushTableEnd(map3, context, index3, table2, tableBody) {
   const exits = [];
-  const related = getPoint(context.events, index2);
+  const related = getPoint(context.events, index3);
   if (tableBody) {
     tableBody.end = Object.assign({}, related);
     exits.push(["exit", tableBody, context]);
   }
   table2.end = Object.assign({}, related);
   exits.push(["exit", table2, context]);
-  map3.add(index2 + 1, 0, exits);
+  map3.add(index3 + 1, 0, exits);
 }
-function getPoint(events, index2) {
-  const event = events[index2];
+function getPoint(events, index3) {
+  const event = events[index3];
   const side = event[0] === "enter" ? "start" : "end";
   return event[1][side];
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-extension-gfm-task-list-item/lib/syntax.js
+// node_modules/micromark-extension-gfm-task-list-item/lib/syntax.js
 var tasklistCheck = {
   name: "tasklistCheck",
   tokenize: tokenizeTasklistCheck
@@ -16343,7 +16435,7 @@ function spaceThenNonSpace(effects, ok3, nok) {
   }
 }
 
-// ../latest-dsh-compat-20261111/node_modules/micromark-extension-gfm/index.js
+// node_modules/micromark-extension-gfm/index.js
 function gfm(options) {
   return combineExtensions([
     gfmAutolinkLiteral(),
@@ -16354,7 +16446,7 @@ function gfm(options) {
   ]);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/remark-gfm/lib/index.js
+// node_modules/remark-gfm/lib/index.js
 var emptyOptions4 = {};
 function remarkGfm(options) {
   const self2 = (
@@ -16784,7 +16876,7 @@ function parseDslPreview(source, messageId = "preview") {
   return parseDsl(source, messageId, false, true);
 }
 
-// ../latest-dsh-compat-20261111/node_modules/acorn/dist/acorn.mjs
+// node_modules/acorn/dist/acorn.mjs
 var astralIdentifierCodes = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166, 1, 574, 3, 9, 9, 7, 9, 32, 4, 318, 1, 31, 4, 33, 15, 71, 10, 50, 3, 123, 2, 54, 14, 32, 10, 3, 1, 11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0, 13, 2, 49, 13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56, 1, 2, 6, 3, 1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 68, 8, 2, 0, 3, 0, 2, 3, 2, 4, 2, 0, 15, 1, 83, 17, 10, 9, 5, 0, 82, 19, 13, 9, 214, 6, 3, 8, 28, 1, 83, 16, 16, 9, 82, 12, 9, 9, 7, 19, 58, 14, 5, 9, 243, 14, 166, 9, 71, 5, 2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9, 41, 6, 2, 3, 9, 0, 10, 10, 47, 15, 199, 7, 137, 9, 54, 7, 2, 7, 17, 9, 57, 21, 2, 13, 123, 5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 55, 9, 7, 0, 259, 3, 10, 1, 2, 0, 49, 6, 4, 4, 14, 10, 5350, 0, 7, 14, 11465, 27, 2343, 9, 87, 9, 39, 4, 60, 6, 26, 9, 535, 9, 470, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628, 1, 4178, 9, 519, 45, 3, 22, 481, 1, 61, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 12, 2, 9, 1, 3, 0, 33, 1, 1357, 49, 513, 54, 5, 49, 9, 0, 15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1, 2, 4, 101, 0, 161, 6, 10, 9, 357, 0, 62, 13, 499, 13, 245, 1, 2, 9, 233, 0, 3, 0, 8, 1, 6, 0, 475, 6, 110, 6, 6, 9, 4759, 9, 787719, 239];
 var astralIdentifierStartCodes = [0, 11, 2, 25, 2, 18, 2, 1, 2, 14, 3, 13, 35, 122, 70, 52, 268, 28, 4, 48, 48, 31, 14, 29, 6, 37, 11, 29, 3, 35, 5, 7, 2, 4, 43, 157, 19, 35, 5, 35, 5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 4, 51, 13, 310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 13, 65, 5, 3, 0, 2, 43, 2, 1, 4, 0, 3, 22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 7, 25, 39, 55, 7, 1, 65, 0, 16, 3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21, 11, 18, 14, 17, 111, 72, 56, 50, 14, 50, 14, 35, 39, 27, 10, 22, 251, 41, 7, 1, 17, 5, 18, 21, 18, 28, 11, 0, 9, 21, 43, 17, 47, 20, 28, 22, 13, 52, 58, 1, 3, 0, 14, 44, 33, 24, 27, 35, 30, 0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22, 0, 2, 0, 36, 17, 2, 24, 20, 1, 64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39, 7, 3, 1, 3, 21, 2, 6, 2, 1, 2, 4, 4, 0, 19, 0, 13, 4, 31, 9, 2, 0, 3, 0, 2, 37, 2, 0, 26, 0, 2, 0, 45, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185, 46, 42, 3, 37, 47, 21, 0, 60, 42, 14, 0, 72, 26, 38, 6, 186, 43, 117, 63, 32, 7, 3, 0, 3, 7, 2, 1, 2, 23, 16, 0, 2, 0, 95, 7, 3, 38, 17, 0, 2, 0, 29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 18, 0, 182, 32, 32, 8, 2, 36, 18, 0, 50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 24, 43, 22, 0, 239, 18, 16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 111, 6, 206, 13, 310, 2314, 96, 16, 1071, 18, 5, 26, 3994, 6, 582, 6842, 29, 1763, 568, 8, 30, 18, 78, 18, 29, 19, 47, 17, 3, 32, 20, 6, 18, 433, 44, 212, 63, 33, 24, 3, 24, 45, 74, 6, 0, 67, 12, 65, 1, 2, 0, 15, 4, 10, 7386, 37, 33, 96, 114, 14, 913, 15, 50, 7710, 3, 2, 6, 2, 1, 2, 296, 10, 0, 30, 2, 3, 0, 15, 4, 8, 395, 2309, 106, 6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3, 3, 2, 11, 2, 0, 2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4, 6, 2, 340, 2, 24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 7, 1845, 129, 15, 6, 55, 50, 49, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19, 43, 485, 27, 229, 29, 3, 0, 208, 30, 2, 2, 2, 1, 2, 6, 3, 4, 10, 1, 225, 6, 2, 3, 2, 1, 2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2, 26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3, 2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2, 2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3, 2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2, 4, 2, 16, 4421, 42719, 33, 4382, 2, 5773, 3, 7472, 16, 621, 2467, 541, 1507, 4938, 6, 8489, 39815, 11327];
 var nonASCIIidentifierChars = "\u200C\u200D\xB7\u0300-\u036F\u0387\u0483-\u0487\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7-\u05C9\u0610-\u061A\u064B-\u0669\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED\u06F0-\u06F9\u0711\u0730-\u074A\u07A6-\u07B0\u07C0-\u07C9\u07EB-\u07F3\u07FD\u0816-\u0819\u081B-\u0823\u0825-\u0827\u0829-\u082D\u0859-\u085B\u0897-\u089F\u08CA-\u08E1\u08E3-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963\u0966-\u096F\u0981-\u0983\u09BC\u09BE-\u09C4\u09C7\u09C8\u09CB-\u09CD\u09D7\u09E2\u09E3\u09E6-\u09EF\u09FE\u0A01-\u0A03\u0A3C\u0A3E-\u0A42\u0A47\u0A48\u0A4B-\u0A4D\u0A51\u0A66-\u0A71\u0A75\u0A81-\u0A83\u0ABC\u0ABE-\u0AC5\u0AC7-\u0AC9\u0ACB-\u0ACD\u0AE2\u0AE3\u0AE6-\u0AEF\u0AFA-\u0AFF\u0B01-\u0B03\u0B3C\u0B3E-\u0B44\u0B47\u0B48\u0B4B-\u0B4D\u0B53-\u0B57\u0B62\u0B63\u0B66-\u0B6F\u0B82\u0BBE-\u0BC2\u0BC6-\u0BC8\u0BCA-\u0BCD\u0BD7\u0BE6-\u0BEF\u0C00-\u0C04\u0C3C\u0C3E-\u0C44\u0C46-\u0C48\u0C4A-\u0C4D\u0C55\u0C56\u0C62\u0C63\u0C66-\u0C6F\u0C81-\u0C83\u0CBC\u0CBE-\u0CC4\u0CC6-\u0CC8\u0CCA-\u0CCD\u0CD5\u0CD6\u0CE2\u0CE3\u0CE6-\u0CEF\u0CF3\u0D00-\u0D03\u0D3B\u0D3C\u0D3E-\u0D44\u0D46-\u0D48\u0D4A-\u0D4D\u0D57\u0D62\u0D63\u0D66-\u0D6F\u0D81-\u0D83\u0DCA\u0DCF-\u0DD4\u0DD6\u0DD8-\u0DDF\u0DE6-\u0DEF\u0DF2\u0DF3\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u0E50-\u0E59\u0EB1\u0EB4-\u0EBC\u0EC8-\u0ECE\u0ED0-\u0ED9\u0F18\u0F19\u0F20-\u0F29\u0F35\u0F37\u0F39\u0F3E\u0F3F\u0F71-\u0F84\u0F86\u0F87\u0F8D-\u0F97\u0F99-\u0FBC\u0FC6\u102B-\u103E\u1040-\u1049\u1056-\u1059\u105E-\u1060\u1062-\u1064\u1067-\u106D\u1071-\u1074\u1082-\u108D\u108F-\u109D\u135D-\u135F\u1369-\u1371\u1712-\u1715\u1732-\u1734\u1752\u1753\u1772\u1773\u17B4-\u17D3\u17DD\u17E0-\u17E9\u180B-\u180D\u180F-\u1819\u18A9\u1920-\u192B\u1930-\u193B\u1946-\u194F\u19D0-\u19DA\u1A17-\u1A1B\u1A55-\u1A5E\u1A60-\u1A7C\u1A7F-\u1A89\u1A90-\u1A99\u1AB0-\u1ABD\u1ABF-\u1AF0\u1B00-\u1B04\u1B34-\u1B44\u1B50-\u1B59\u1B6B-\u1B73\u1B80-\u1B82\u1BA1-\u1BAD\u1BB0-\u1BB9\u1BE6-\u1BF3\u1C24-\u1C37\u1C40-\u1C49\u1C50-\u1C59\u1CD0-\u1CD2\u1CD4-\u1CE8\u1CED\u1CF4\u1CF7-\u1CF9\u1DC0-\u1DFF\u200C\u200D\u203F\u2040\u2054\u20D0-\u20DC\u20E1\u20E5-\u20F0\u2CEF-\u2CF1\u2D7F\u2DE0-\u2DFF\u302A-\u302F\u3099\u309A\u30FB\uA620-\uA629\uA66F\uA674-\uA67D\uA69E\uA69F\uA6F0\uA6F1\uA802\uA806\uA80B\uA823-\uA827\uA82C\uA880\uA881\uA8B4-\uA8C5\uA8D0-\uA8D9\uA8E0-\uA8F1\uA8FF-\uA909\uA926-\uA92D\uA947-\uA953\uA980-\uA983\uA9B3-\uA9C0\uA9D0-\uA9D9\uA9E5\uA9F0-\uA9F9\uAA29-\uAA36\uAA43\uAA4C\uAA4D\uAA50-\uAA59\uAA7B-\uAA7D\uAAB0\uAAB2-\uAAB4\uAAB7\uAAB8\uAABE\uAABF\uAAC1\uAAEB-\uAAEF\uAAF5\uAAF6\uABE3-\uABEA\uABEC\uABED\uABF0-\uABF9\uFB1E\uFE00-\uFE0F\uFE20-\uFE2F\uFE33\uFE34\uFE4D-\uFE4F\uFF10-\uFF19\uFF3F\uFF65";
@@ -19051,11 +19143,11 @@ types$1.backQuote.updateContext = function() {
 };
 types$1.star.updateContext = function(prevType) {
   if (prevType === types$1._function) {
-    var index2 = this.context.length - 1;
-    if (this.context[index2] === types.f_expr) {
-      this.context[index2] = types.f_expr_gen;
+    var index3 = this.context.length - 1;
+    if (this.context[index3] === types.f_expr) {
+      this.context[index3] = types.f_expr_gen;
     } else {
-      this.context[index2] = types.f_gen;
+      this.context[index3] = types.f_gen;
     }
   }
   this.exprAllowed = true;
@@ -23154,11 +23246,11 @@ function PopoverContent({ children, style }) {
 var import_react6 = __toESM(require("react"), 1);
 var import_jsx_runtime41 = require("react/jsx-runtime");
 function Carousel({ children, activeIndex = 0, onChange, style }) {
-  const items = import_react6.default.Children.toArray(children), index2 = Math.max(0, Math.min(items.length - 1, Math.trunc(activeIndex)));
+  const items = import_react6.default.Children.toArray(children), index3 = Math.max(0, Math.min(items.length - 1, Math.trunc(activeIndex)));
   return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "iui-carousel", style, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("button", { type: "button", "aria-label": "\u4E0A\u4E00\u9879", disabled: index2 <= 0, onClick: () => onChange?.(index2 - 1), children: "\u2039" }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { children: items[index2] }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("button", { type: "button", "aria-label": "\u4E0B\u4E00\u9879", disabled: index2 >= items.length - 1, onClick: () => onChange?.(index2 + 1), children: "\u203A" })
+    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("button", { type: "button", "aria-label": "\u4E0A\u4E00\u9879", disabled: index3 <= 0, onClick: () => onChange?.(index3 - 1), children: "\u2039" }),
+    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { children: items[index3] }),
+    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("button", { type: "button", "aria-label": "\u4E0B\u4E00\u9879", disabled: index3 >= items.length - 1, onClick: () => onChange?.(index3 + 1), children: "\u203A" })
   ] });
 }
 
@@ -23490,34 +23582,34 @@ function AsyncImage({ query, aspectRatio, width, messageId, adapter }) {
   ] });
 }
 function AsyncImageGroup({ queries, aspectRatio, layout, messageId, adapter }) {
-  const [index2, setIndex] = (0, import_react10.useState)(0);
+  const [index3, setIndex] = (0, import_react10.useState)(0);
   if (!adapter.resolveResource) return /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(UnconfiguredHost, { name: "AsyncImageGroup" });
   if (!Array.isArray(queries) || !queries.length || queries.length > 8 || queries.some((query) => typeof query !== "string" || !query.trim())) {
     return /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("div", { className: "iui-unavailable", children: "AsyncImageGroup \xB7 \u56FE\u7247\u67E5\u8BE2\u9700\u4E3A 1\u20138 \u4E2A\u975E\u7A7A\u5B57\u7B26\u4E32" });
   }
   if (layout === "carousel") return /* @__PURE__ */ (0, import_jsx_runtime57.jsxs)("div", { className: "iui-image-carousel", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(AsyncImage, { query: queries[index2 % queries.length], aspectRatio, messageId, adapter }, queries[index2 % queries.length]),
+    /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(AsyncImage, { query: queries[index3 % queries.length], aspectRatio, messageId, adapter }, queries[index3 % queries.length]),
     /* @__PURE__ */ (0, import_jsx_runtime57.jsxs)("div", { className: "iui-image-controls", children: [
       /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("button", { type: "button", onClick: () => setIndex((value) => (value + queries.length - 1) % queries.length), "aria-label": "\u4E0A\u4E00\u5F20\u56FE\u7247", children: "\u2039" }),
       /* @__PURE__ */ (0, import_jsx_runtime57.jsxs)("span", { children: [
-        index2 % queries.length + 1,
+        index3 % queries.length + 1,
         " / ",
         queries.length
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("button", { type: "button", onClick: () => setIndex((value) => (value + 1) % queries.length), "aria-label": "\u4E0B\u4E00\u5F20\u56FE\u7247", children: "\u203A" })
     ] })
   ] });
-  return /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("div", { className: "iui-image-group", children: queries.map((query, index3) => /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(AsyncImage, { query, aspectRatio, messageId, adapter }, `${query}:${index3}`)) });
+  return /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("div", { className: "iui-image-group", children: queries.map((query, index4) => /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(AsyncImage, { query, aspectRatio, messageId, adapter }, `${query}:${index4}`)) });
 }
 
 // vendor/open-intelligent-ui/ui/renderer/markdown.tsx
 var import_jsx_runtime58 = require("react/jsx-runtime");
 function renderMarkdownText(text8) {
   const result = [], pattern = /(```[\s\S]*?```|~~~[\s\S]*?~~~|\*\*[^*]+\*\*|~~[^~]+~~|`[^`]+`|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g;
-  let last = 0, m, index2 = 0;
+  let last = 0, m, index3 = 0;
   while (m = pattern.exec(text8)) {
     if (m.index > last) result.push(text8.slice(last, m.index));
-    const token = m[0], key = index2++;
+    const token = m[0], key = index3++;
     if (token.startsWith("```") || token.startsWith("~~~")) result.push(/* @__PURE__ */ (0, import_jsx_runtime58.jsx)("pre", { className: "iui-code", children: /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("code", { children: token.slice(3, -3).replace(/^[^\n]*\n/, "") }) }, key));
     else if (token.startsWith("**")) result.push(/* @__PURE__ */ (0, import_jsx_runtime58.jsx)("strong", { children: token.slice(2, -2) }, key));
     else if (token.startsWith("~~")) result.push(/* @__PURE__ */ (0, import_jsx_runtime58.jsx)("s", { children: token.slice(2, -2) }, key));
@@ -23752,7 +23844,7 @@ function UIRenderer({ runtime, showPlainText = false, targets, themeMode = "ligh
         return /* @__PURE__ */ (0, import_jsx_runtime59.jsx)(UnsupportedComponent, { name: name3 }, key);
     }
   };
-  if (targets) return /* @__PURE__ */ (0, import_jsx_runtime59.jsx)(import_jsx_runtime59.Fragment, { children: runtime.document.children.map((node2, index2) => targets[index2] ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime59.jsx)(ThemeProvider, { name: "studio", mode: themeMode, children: /* @__PURE__ */ (0, import_jsx_runtime59.jsx)("div", { className: "iui-root", children: render2(node2, index2) }) }), targets[index2], index2) : null) });
+  if (targets) return /* @__PURE__ */ (0, import_jsx_runtime59.jsx)(import_jsx_runtime59.Fragment, { children: runtime.document.children.map((node2, index3) => targets[index3] ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime59.jsx)(ThemeProvider, { name: "studio", mode: themeMode, children: /* @__PURE__ */ (0, import_jsx_runtime59.jsx)("div", { className: "iui-root", children: render2(node2, index3) }) }), targets[index3], index3) : null) });
   return /* @__PURE__ */ (0, import_jsx_runtime59.jsx)("div", { className: "iui-root", children: runtime.document.children.map((n, i) => render2(n, i)) });
 }
 
@@ -23829,11 +23921,11 @@ function validateRoot(node2, runtime, scope) {
       if (item.kind === "each") {
         const values = check2(item.source, env2);
         if (!Array.isArray(values)) throw new Error("\u5FAA\u73AF\u8868\u8FBE\u5F0F\u9700\u8981\u6570\u7EC4");
-        for (const [index2, value] of values.slice(0, 100).entries())
+        for (const [index3, value] of values.slice(0, 100).entries())
           visit2(item.children, {
             ...env2,
             [item.item]: value,
-            ...item.index ? { [item.index]: index2 } : {}
+            ...item.index ? { [item.index]: index3 } : {}
           });
         continue;
       }
@@ -23943,12 +24035,12 @@ function splitCanvasReply(source, messageId, streaming, recoveryDepth = 0) {
         }
       });
     } else {
-      const index2 = document4.children.length;
+      const index3 = document4.children.length;
       document4.children.push(candidate);
       regions.push({
         start: node2.span.start,
         end,
-        segment: { kind: "ui", start: node2.span.start, text: text8, index: index2, complete }
+        segment: { kind: "ui", start: node2.span.start, text: text8, index: index3, complete }
       });
     }
     if (close && end < source.length) {
@@ -23965,7 +24057,7 @@ function splitCanvasReply(source, messageId, streaming, recoveryDepth = 0) {
         for (const segment of tail.segments) {
           if (segment.start < prefixLength) continue;
           if (segment.kind === "ui") {
-            const index2 = document4.children.length;
+            const index3 = document4.children.length;
             document4.children.push(tail.document.children[segment.index]);
             regions.push({
               start: end + segment.start - prefixLength,
@@ -23973,7 +24065,7 @@ function splitCanvasReply(source, messageId, streaming, recoveryDepth = 0) {
               segment: {
                 ...segment,
                 start: end + segment.start - prefixLength,
-                index: index2
+                index: index3
               }
             });
           } else if (segment.kind === "error") {
@@ -24100,9 +24192,9 @@ var ReplyBoundary = class extends import_react12.Component {
   }
 };
 var RootRuntime = class extends Runtime {
-  constructor(owner, index2) {
+  constructor(owner, index3) {
     super(
-      { ...owner.document, children: [owner.document.children[index2]] },
+      { ...owner.document, children: [owner.document.children[index3]] },
       { ...owner.adapter }
     );
     this.owner = owner;
@@ -24115,7 +24207,7 @@ var RootRuntime = class extends Runtime {
   }
 };
 function IuiTarget({
-  index: index2,
+  index: index3,
   runtime,
   mode,
   resourceScopeKey,
@@ -24194,12 +24286,12 @@ function IuiTarget({
   }, [target, renderImagePreview]);
   (0, import_react12.useLayoutEffect)(() => setImagePreview(null), [resourceScopeKey]);
   const localRuntime = (0, import_react12.useMemo)(
-    () => new RootRuntime(runtime, index2),
-    [runtime, index2, resourceScopeKey]
+    () => new RootRuntime(runtime, index3),
+    [runtime, index3, resourceScopeKey]
   );
   localRuntime.document = {
     ...runtime.document,
-    children: [runtime.document.children[index2]]
+    children: [runtime.document.children[index3]]
   };
   return /* @__PURE__ */ (0, import_jsx_runtime60.jsxs)(import_jsx_runtime60.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime60.jsx)("div", { ref: ref2, "data-canvas-iui-root": "" }),
@@ -24483,7 +24575,7 @@ function nativeSingleImageFit(attachment) {
 }
 function ImageTile({
   image: image3,
-  index: index2,
+  index: index3,
   compact,
   sessionId,
   loadImage,
@@ -24497,7 +24589,7 @@ function ImageTile({
   const [url, setUrl] = (0, import_react13.useState)();
   const [failed, setFailed] = (0, import_react13.useState)(false);
   const [open, setOpen] = (0, import_react13.useState)(false);
-  const alt = attachment.name || `\u56FE\u7247 ${index2 + 1}`;
+  const alt = attachment.name || `\u56FE\u7247 ${index3 + 1}`;
   (0, import_react13.useEffect)(() => {
     let active = true;
     setUrl(void 0);
@@ -24560,7 +24652,7 @@ function UserMessageMedia({
   if (!items?.length) return null;
   const compact = items.length > 1;
   return /* @__PURE__ */ (0, import_jsx_runtime61.jsx)("div", { className: "chat-user-media", "data-message-attachments": "", children: items.map(
-    (item, index2) => item.type === "file" ? /* @__PURE__ */ (0, import_jsx_runtime61.jsxs)(
+    (item, index3) => item.type === "file" ? /* @__PURE__ */ (0, import_jsx_runtime61.jsxs)(
       "span",
       {
         className: "chat-user-file-card",
@@ -24578,7 +24670,7 @@ function UserMessageMedia({
       ImageTile,
       {
         image: item,
-        index: index2,
+        index: index3,
         compact,
         sessionId,
         loadImage,
@@ -25276,10 +25368,10 @@ function ChatCanvas({
   (0, import_react15.useLayoutEffect)(() => {
     if (!newReplyIds.current.size) return;
     const positions = /* @__PURE__ */ new Map();
-    for (const [index2, reply] of state.replies.entries()) {
-      if (!newReplyIds.current.delete(reply.id) || reply.position || !index2)
+    for (const [index3, reply] of state.replies.entries()) {
+      if (!newReplyIds.current.delete(reply.id) || reply.position || !index3)
         continue;
-      const previous3 = state.replies[index2 - 1];
+      const previous3 = state.replies[index3 - 1];
       const anchor = positions.get(previous3.id) ?? replyGeometry(previous3.id);
       if (!anchor) continue;
       const anchorHeight = "height" in anchor ? anchor.height : anchor.slotHeight;
@@ -25346,42 +25438,42 @@ function ChatCanvas({
         })
       );
       const inferredAuto = /* @__PURE__ */ new Map();
-      for (let index2 = 1; index2 < current2.replies.length; index2++) {
-        const previous3 = current2.replies[index2 - 1], reply = current2.replies[index2];
+      for (let index3 = 1; index3 < current2.replies.length; index3++) {
+        const previous3 = current2.replies[index3 - 1], reply = current2.replies[index3];
         if (!reply.position || reply.position.kind || reply.pinned) continue;
         const anchor = geometry.get(previous3.id);
         if (!anchor || Math.abs(reply.position.x - anchor.x) > 1) continue;
         const oldHeight = previous3.position?.slotHeight;
         const gapHeight = reply.position.y - anchor.y - 30;
         if (oldHeight !== void 0 && Math.abs(gapHeight - oldHeight) <= 1)
-          inferredAuto.set(index2, oldHeight);
+          inferredAuto.set(index3, oldHeight);
         else if (oldHeight === void 0 && gapHeight >= 24 && anchor.height - gapHeight >= 80)
-          inferredAuto.set(index2, gapHeight);
+          inferredAuto.set(index3, gapHeight);
       }
       const measured = /* @__PURE__ */ new Map();
       const grown = /* @__PURE__ */ new Set();
       for (const entry of entries) {
         const node2 = entry.target;
         const id = node2.dataset.replyId;
-        const index2 = current2.replies.findIndex((reply) => reply.id === id);
-        if (!id || index2 < 0 || !node2.isConnected || !canvas.contains(node2))
+        const index3 = current2.replies.findIndex((reply) => reply.id === id);
+        if (!id || index3 < 0 || !node2.isConnected || !canvas.contains(node2))
           continue;
         const height = geometry.get(id)?.height;
         if (!height || !Number.isFinite(height)) continue;
-        const following = current2.replies[index2 + 1]?.position;
-        const baseline = measuredReplyHeights.current.get(id) ?? current2.replies[index2].position?.slotHeight ?? inferredAuto.get(index2 + 1) ?? (following?.kind === "auto" ? following.anchorHeight : void 0) ?? height;
+        const following = current2.replies[index3 + 1]?.position;
+        const baseline = measuredReplyHeights.current.get(id) ?? current2.replies[index3].position?.slotHeight ?? inferredAuto.get(index3 + 1) ?? (following?.kind === "auto" ? following.anchorHeight : void 0) ?? height;
         measuredReplyHeights.current.set(id, height);
         measured.set(id, height);
         if (height > baseline + 0.5) grown.add(id);
       }
       if (!measured.size) return;
-      const cards = current2.replies.flatMap((reply, index2) => {
+      const cards = current2.replies.flatMap((reply, index3) => {
         const rect = geometry.get(reply.id);
         return rect ? [
           {
             id: reply.id,
             ...rect,
-            fixed: reply.pinned === true || !(reply.position?.kind === "viewport" || reply.position?.kind === "auto" || inferredAuto.has(index2))
+            fixed: reply.pinned === true || !(reply.position?.kind === "viewport" || reply.position?.kind === "auto" || inferredAuto.has(index3))
           }
         ] : [];
       });
@@ -25389,12 +25481,12 @@ function ChatCanvas({
         repairReplyGrowth(cards, grown).map((card) => [card.id, card])
       );
       let moved = false, changed = false;
-      const replies = current2.replies.map((reply, index2) => {
+      const replies = current2.replies.map((reply, index3) => {
         const old = reply.position, card = repaired.get(reply.id);
         if (!old || !card) return reply;
         const shifted = card.y > old.y + 0.5;
         const height = measured.get(reply.id) ?? old.slotHeight;
-        const anchorHeight = old.kind === "auto" && index2 > 0 ? measured.get(current2.replies[index2 - 1].id) ?? old.anchorHeight : old.anchorHeight;
+        const anchorHeight = old.kind === "auto" && index3 > 0 ? measured.get(current2.replies[index3 - 1].id) ?? old.anchorHeight : old.anchorHeight;
         if (!shifted && Math.abs(height - old.slotHeight) <= 0.5 && anchorHeight === old.anchorHeight)
           return reply;
         changed = true;
@@ -25405,9 +25497,9 @@ function ChatCanvas({
             ...old,
             y: shifted ? card.y : old.y,
             slotHeight: height,
-            ...shifted && inferredAuto.has(index2) ? {
+            ...shifted && inferredAuto.has(index3) ? {
               kind: "auto",
-              anchorHeight: geometry.get(current2.replies[index2 - 1].id)?.height
+              anchorHeight: geometry.get(current2.replies[index3 - 1].id)?.height
             } : { anchorHeight }
           }
         };
@@ -26340,7 +26432,7 @@ function ChatCanvas({
                   ),
                   /* @__PURE__ */ (0, import_jsx_runtime63.jsx)("p", { className: "chat-menu-note", children: "\u8D26\u6237\u4FE1\u606F\u548C\u5E94\u7528\u7248\u672C\u7531 DSH \u539F\u751F\u8BBE\u7F6E\u7BA1\u7406\u3002" })
                 ] }) : /* @__PURE__ */ (0, import_jsx_runtime63.jsx)("p", { className: "chat-menu-note", children: "MOCK \u6F14\u793A\u6CA1\u6709\u8D26\u6237\uFF0C\u4E0D\u4F1A\u8BFB\u53D6\u6216\u914D\u7F6E\u4EFB\u4F55\u5BC6\u94A5\u3002" }),
-                /* @__PURE__ */ (0, import_jsx_runtime63.jsx)("div", { className: "chat-menu-title divider", children: "Canvas 0.2.4-experimental.2" })
+                /* @__PURE__ */ (0, import_jsx_runtime63.jsx)("div", { className: "chat-menu-title divider", children: "Canvas 0.2.4-experimental.5" })
               ]
             }
           )
@@ -26373,7 +26465,7 @@ function ChatCanvas({
                   style: {
                     transform: `translate(${v.x}px, ${v.y}px) scale(${v.zoom})`
                   },
-                  children: state.replies.map((reply, index2) => {
+                  children: state.replies.map((reply, index3) => {
                     const replyTime = formatReplyTime(reply.timestamp, calendarNow);
                     return /* @__PURE__ */ (0, import_jsx_runtime63.jsx)(
                       "div",
@@ -26386,7 +26478,7 @@ function ChatCanvas({
                             className: "chat-reply",
                             "data-positioned": reply.position ? "true" : void 0,
                             "data-pinned": reply.pinned || void 0,
-                            "data-testid": `chat-reply-${index2}`,
+                            "data-testid": `chat-reply-${index3}`,
                             "data-reply-id": reply.id,
                             ...pairingProps(
                               "reply",
@@ -31282,8 +31374,8 @@ var styles_default = `.canvas-app {
   line-height: 18px;
 }
 
-/* Registered Conversation View. Scope changes to our mounted entry and the
-   host's public region markers; no private class names or host store access. */
+/* Registered Conversation View. rc.5 may wrap the scroll region in a hero
+   frame, so locate public region markers below the owning conversation body. */
 .canvas-conversation-view {
   position: absolute;
   inset: 0;
@@ -31291,13 +31383,13 @@ var styles_default = `.canvas-app {
   --dsh-frame-top-clearance: 0px;
 }
 [data-conversation-content]:has([data-canvas-conversation-view])
-  > [data-conversation-scroll] {
+  [data-conversation-scroll] {
   overflow: hidden;
   scrollbar-gutter: auto;
   margin: 0;
 }
 [data-conversation-content]:has([data-canvas-conversation-view])
-  > [data-conversation-scroll]
+  [data-conversation-scroll]
   > [data-composer-seat] {
   position: absolute;
   left: auto;
@@ -31316,7 +31408,7 @@ var styles_default = `.canvas-app {
 }
 @media (max-width: 640px) {
   [data-conversation-content]:has([data-canvas-conversation-view])
-    > [data-conversation-scroll]
+    [data-conversation-scroll]
     > [data-composer-seat] {
     right: 12px;
     bottom: 12px;

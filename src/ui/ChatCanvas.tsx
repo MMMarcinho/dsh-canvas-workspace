@@ -2091,7 +2091,7 @@ export function ChatCanvas({
               </p>
             )}
             <div className="chat-menu-title divider">
-              Canvas 0.2.4-experimental.2
+              Canvas 0.2.4-experimental.5
             </div>
           </div>
         )}

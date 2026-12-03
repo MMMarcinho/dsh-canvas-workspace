@@ -3688,8 +3688,8 @@
   line-height: 18px;
 }
 
-/* Registered Conversation View. Scope changes to our mounted entry and the
-   host's public region markers; no private class names or host store access. */
+/* Registered Conversation View. rc.5 may wrap the scroll region in a hero
+   frame, so locate public region markers below the owning conversation body. */
 .canvas-conversation-view {
   position: absolute;
   inset: 0;
@@ -3697,13 +3697,13 @@
   --dsh-frame-top-clearance: 0px;
 }
 [data-conversation-content]:has([data-canvas-conversation-view])
-  > [data-conversation-scroll] {
+  [data-conversation-scroll] {
   overflow: hidden;
   scrollbar-gutter: auto;
   margin: 0;
 }
 [data-conversation-content]:has([data-canvas-conversation-view])
-  > [data-conversation-scroll]
+  [data-conversation-scroll]
   > [data-composer-seat] {
   position: absolute;
   left: auto;
@@ -3722,7 +3722,7 @@
 }
 @media (max-width: 640px) {
   [data-conversation-content]:has([data-canvas-conversation-view])
-    > [data-conversation-scroll]
+    [data-conversation-scroll]
     > [data-composer-seat] {
     right: 12px;
     bottom: 12px;

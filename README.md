@@ -29,11 +29,13 @@ Canvas 只在显示层处理历史和布局，不修改已有 DSH 会话事件�
 
 修复新版宿主新增主面板包装层后，画布左侧仍保留原生侧栏轨道而裁切内容的问题。侧栏展开或收起进入画布都使用完整主区域，退出后恢复原来的侧栏状态、宽度和未发送草稿；不通过取消全局 `overflow` 掩盖边界。
 
+`0.2.4-experimental.5` 同时适配 rc.5 的 `conversation.hero.frame` 包装层：通过公开区域标记定位滚动区，恢复右下角原生输入框的宽度、位置，以及消息列表与输入框约 4px 的间距。真实宿主回归覆盖桌面、窄屏、矮屏和多行草稿。
+
 `node tests/frame-bounds.browser.mjs` 覆盖新旧主区域结构、不同侧栏/右栏宽度，并验证旧选择器会复现空白边界。`node tests/frame-bounds.host.mjs` 使用隔离的真实宿主，覆盖展开、收起、再展开进入与退出画布。可通过 `DSH_TEST_NODE`、`DSH_TEST_CLI`、`CHROMIUM_PATH` 指定测试运行时，不读取个人会话或调用模型。
 
 ## 开发与检查
 
-要求 Node.js `^22.19.0 || >=24`。当前开发依赖固定为 DSH `0.2.2-rc.1` 与 Cordis `4.1.0`；声明支持 `0.2.0-rc.2`、`0.2.1-rc.2`、`0.2.1-rc.3` 与 `0.2.2-rc.1`，其它版本需单独验证。源码修复版已适配 rc.1 新增的原生图片拖放接口，文件传输仍由宿主负责；旧宿主没有此服务时不阻塞画布加载。注意：该声明针对当前源码构建，不代表旧的 npm `0.2.4-experimental.2` 已包含这些适配。
+要求 Node.js `^22.19.0 || >=24`。当前开发依赖固定为 DSH `0.2.2-rc.5` 与 Cordis `4.1.0`；声明支持 `0.2.0-rc.2`、`0.2.1-rc.2`、`0.2.1-rc.3`、`0.2.2-rc.1` 与 `0.2.2-rc.5`，其它版本需单独验证。`0.2.4-experimental.5` 更新了 rc.5 的会话快照测试契约，并让真实宿主回归定位包含主面板包装层的外层列。原生图片拖放仍交由宿主处理；旧宿主没有此服务时不阻塞画布加载。兼容声明针对当前源码构建，不代表旧的 npm 包已包含这些适配。
 
 ```bash
 npm ci
@@ -58,13 +60,16 @@ npm run build
 
 ## DSH 安装与兼容验证
 
-可直接安装实验版：
+从当前源码构建并安装 rc.5 适配版：
 
 ```bash
-dsh plugin --profile desktop add dsh-canvas-workspace@0.2.4-experimental.2
+npm ci
+npm run build
+npm pack --ignore-scripts
+dsh plugin --profile desktop add ./dsh-canvas-workspace-0.2.4-experimental.5.tgz
 ```
 
-也可以使用 `dsh-canvas-workspace@experimental` 获取实验版标签指向的版本。npm 包包含构建后的 `dist/`，安装后重启对应的 DSH profile，无需下载源码或手动构建。
+该版本的 Git 提交不等于 npm 发布；`dsh-canvas-workspace@experimental` 只会获取 npm 标签当前指向的包。安装包包含构建后的 `dist/`，安装后重启对应的 DSH profile。
 
 在插件仓库目录执行：
 
@@ -84,6 +89,8 @@ DSH_TEST_RUNTIME=.research/runtime-021rc3 npm run test:host:http
 ```
 
 宿主检查使用独立 `.host-test/` 配置，不继承个人账号和模型凭据，不设置版本豁免，也不发送模型请求。该检查验证官方安装器、启动图和插件资源；实际画布显示还需在 DSH 中打开验证。
+
+2026-12-03：rc.5 适配版通过类型检查、187 项单元/DOM 测试、格式检查、完整构建，以及媒体、消息栏、触屏、画布边界和隔离桌面宿主回归。真实宿主检查覆盖原生页签、输入框草稿、侧栏恢复、账户菜单、卡片位置与刷新恢复，未发送模型请求。
 
 2026-11-04 已使用 rc.3 官方依赖通过类型检查、161 项单元/DOM 测试、格式检查和完整构建；另用桌面版自带的 rc.3 CLI，在空白隔离 Web 配置中验证无豁免安装、启动图与构建文件一致，并确认画布模式下侧边栏以浮层呈现、画布保持全宽，搜索、视图切换、更多菜单和退出画布均可用。以上验证均未发送模型请求。
 
